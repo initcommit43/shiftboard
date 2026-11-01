@@ -2596,7 +2596,7 @@ components:
   responses:
     TooManyRequests:
       description: |
-        Over a rate limit (ADR 0033). The endpoints that need no login are
+        Over a rate limit (ADR 0034). The endpoints that need no login are
         limited per client address, everything else per user; `/ping` is not
         limited, so any other operation can answer with this. The problem's
         code is `too_many_requests`, or `too_many_attempts` for login.
