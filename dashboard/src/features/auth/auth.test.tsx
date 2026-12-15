@@ -154,7 +154,7 @@ describe('authentication', () => {
       expect(await screen.findByRole('heading', { name: 'Anmeldungen' })).toBeInTheDocument()
       const header = within(screen.getByRole('banner'))
       expect(header.getByText('Donau Personal')).toBeInTheDocument()
-      expect(header.getByText(dispatcher.email)).toBeInTheDocument()
+      expect(header.getByText('Anna Berger')).toBeInTheDocument()
       expect(header.getByText('Disponent:in')).toBeInTheDocument()
       expect(api.count('POST /auth/refresh')).toBe(1)
     })
@@ -181,6 +181,27 @@ describe('authentication', () => {
       expect(
         screen.getByText('Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.'),
       ).toBeInTheDocument()
+    })
+
+    it('shows who is logged in by name', async () => {
+      api.signIn()
+      renderApp('/signups')
+
+      const menu = await screen.findByRole('button', { name: 'Benutzermenü' })
+      expect(menu).toHaveTextContent('Anna Berger')
+      expect(menu).toHaveTextContent('AB')
+      expect(menu).not.toHaveTextContent('anna.berger@example.com')
+    })
+
+    it('shows the email of an account without a name', async () => {
+      api.signIn()
+      const { firstName: _firstName, lastName: _lastName, ...withoutName } = api.user
+      api.user = withoutName
+      renderApp('/signups')
+
+      expect(await screen.findByRole('button', { name: 'Benutzermenü' })).toHaveTextContent(
+        'anna.berger@example.com',
+      )
     })
 
     it('logs out: ends the session on the server and on this device', async () => {

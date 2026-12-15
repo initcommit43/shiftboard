@@ -53,6 +53,8 @@ export const PASSWORD = 'correct-horse-battery'
 export const dispatcher: CurrentUser = {
   id: '0199c3a0-0000-7000-8000-000000000001',
   email: 'anna.berger@example.com',
+  firstName: 'Anna',
+  lastName: 'Berger',
   role: 'DISPATCHER',
   agency: { id: '0199c3a0-0000-7000-8000-0000000000a1', name: 'Donau Personal' },
 }
@@ -255,6 +257,8 @@ export function asCurrentUser(user: ClientUser, client: Client = nordlicht): Cur
   return {
     id: user.id,
     email: user.email,
+    firstName: user.firstName,
+    lastName: user.lastName,
     role: 'CLIENT',
     agency: dispatcher.agency,
     client: { id: client.id, name: client.name },
