@@ -31,7 +31,6 @@ function ShiftTableFrame({ children }: { children: ReactNode }) {
           <TableHead>{t('shifts.columns.client')}</TableHead>
           <TableHead>{t('shifts.columns.location')}</TableHead>
           <TableHead>{t('shifts.columns.date')}</TableHead>
-          <TableHead>{t('shifts.columns.time')}</TableHead>
           <TableHead>{t('shifts.columns.status')}</TableHead>
           <TableHead>{t('shifts.columns.spots')}</TableHead>
           <TableHead>
@@ -69,8 +68,12 @@ function ShiftRow({ shift }: { shift: Shift }) {
       </TableCell>
       <TableCell>{shift.client.name}</TableCell>
       <TableCell>{shift.location.name}</TableCell>
-      <TableCell className="tabular-nums">{formatShiftDate(shift.startsAt, i18n.language)}</TableCell>
-      <TableCell className="tabular-nums">{formatShiftTime(t, i18n.language, shift)}</TableCell>
+      <TableCell className="tabular-nums">
+        {formatShiftDate(shift.startsAt, i18n.language)}
+        <span className="type-caption block text-ink-secondary">
+          {formatShiftTime(t, i18n.language, shift)}
+        </span>
+      </TableCell>
       <TableCell>
         <Badge variant={status.variant}>{status.label}</Badge>
       </TableCell>
@@ -79,14 +82,13 @@ function ShiftRow({ shift }: { shift: Shift }) {
           <span className="tabular-nums">
             {t('shifts.spots', { taken: shift.takenSlots, total: shift.slots })}
           </span>
-          {shift.waitingCount > 0 && (
-            <span className="text-ink-secondary tabular-nums">
-              <span aria-hidden>· </span>
-              {t('shifts.waiting', { count: shift.waitingCount })}
-            </span>
-          )}
           {full && <Badge variant="confirmed">{t('shifts.full')}</Badge>}
         </div>
+        {shift.waitingCount > 0 && (
+          <span className="type-caption block text-ink-secondary tabular-nums">
+            {t('shifts.waiting', { count: shift.waitingCount })}
+          </span>
+        )}
       </TableCell>
       <TableCell>
         <div className="flex justify-end">
@@ -128,9 +130,6 @@ export function ShiftTableSkeleton() {
             </TableCell>
             <TableCell>
               <Skeleton className="h-3.5 w-28" />
-            </TableCell>
-            <TableCell>
-              <Skeleton className="h-3.5 w-24" />
             </TableCell>
             <TableCell>
               <Skeleton className="h-3.5 w-24" />
