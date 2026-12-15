@@ -103,7 +103,7 @@ class SeedDataIntegrationTests {
                 .expectStatus().isOk()
                 .expectBody()
                 .jsonPath("$.content[*].lastName").isEqualTo(List.of("Koller", "Reiter", "Hauser", "Pichler"))
-                .jsonPath("$.content[1].qualifications[*].name").isEqualTo(List.of("Lager", "Staplerschein"));
+                .jsonPath("$.content[1].qualifications[*].name").isEqualTo(List.of("Forklift licence", "Warehouse"));
 
         client.get().uri("/api/v1/workers")
                 .headers(headers -> headers.setBearerAuth(login("dispatcher.alpen@example.com", "DASHBOARD")))
@@ -121,12 +121,12 @@ class SeedDataIntegrationTests {
                 .expectStatus().isOk()
                 .expectBody()
                 .jsonPath("$.content[*].title").isEqualTo(List.of(
-                        "Service Tagung", "Lagerunterstützung", "Service Hochzeit", "Barkeeper:in Hochzeit",
-                        "Staplerfahrer:in", "Wareneingang", "Auf- und Abbau Messe", "Service Firmenfeier"))
+                        "Conference Service", "Warehouse Support", "Wedding Service", "Wedding Bartender",
+                        "Forklift Driver", "Goods Receiving", "Trade Fair Setup", "Company Party Service"))
                 .jsonPath("$.content[1].client.name").isEqualTo("Nordlicht Logistik")
-                .jsonPath("$.content[1].location.name").isEqualTo("Zentrallager Linz")
+                .jsonPath("$.content[1].location.name").isEqualTo("Linz Central Warehouse")
                 .jsonPath("$.content[1].hourlyRateCents").isEqualTo(1650)
-                .jsonPath("$.content[4].qualifications[*].name").isEqualTo(List.of("Lager", "Staplerschein"))
+                .jsonPath("$.content[4].qualifications[*].name").isEqualTo(List.of("Forklift licence", "Warehouse"))
                 .jsonPath("$.content[5].status").isEqualTo("CANCELLED")
                 .jsonPath("$.content[7].status").isEqualTo("DRAFT");
 
@@ -136,7 +136,7 @@ class SeedDataIntegrationTests {
                 .expectStatus().isOk()
                 .expectBody()
                 .jsonPath("$.content[*].name").isEqualTo(List.of("Gipfelarena"))
-                .jsonPath("$.content[0].locations[*].name").isEqualTo(List.of("Haupteingang"));
+                .jsonPath("$.content[0].locations[*].name").isEqualTo(List.of("Main Entrance"));
     }
 
     @Test
@@ -150,7 +150,7 @@ class SeedDataIntegrationTests {
                 .expectBody()
                 .jsonPath("$.totalElements").isEqualTo(4)
                 .jsonPath("$.content[*].shift.title").isEqualTo(List.of(
-                        "Auf- und Abbau Messe", "Auf- und Abbau Messe", "Inventur", "Inventur"))
+                        "Trade Fair Setup", "Trade Fair Setup", "Stocktaking", "Stocktaking"))
                 .jsonPath("$.content[*].status").isEqualTo(List.of("APPROVED", "APPROVED", "APPROVED", "OPEN"))
                 .jsonPath("$.content[2].worker.firstName").isEqualTo("Jakob")
                 .jsonPath("$.content[2].checkedInAt").isNotEmpty()
@@ -170,7 +170,7 @@ class SeedDataIntegrationTests {
                 .exchange()
                 .expectStatus().isOk()
                 .expectBody()
-                .jsonPath("$.content[0].title").isEqualTo("Service Tagung")
+                .jsonPath("$.content[0].title").isEqualTo("Conference Service")
                 .jsonPath("$.content[0].assignment.status").isEqualTo("CONFIRMED")
                 .jsonPath("$.content[0].assignment.checkInFrom").isNotEmpty();
     }
@@ -188,11 +188,11 @@ class SeedDataIntegrationTests {
                 .exchange()
                 .expectStatus().isOk()
                 .expectBody()
-                .jsonPath("$.content[4].title").isEqualTo("Staplerfahrer:in")
+                .jsonPath("$.content[4].title").isEqualTo("Forklift Driver")
                 .jsonPath("$.content[4].takenSlots").isEqualTo(2)
                 .jsonPath("$.content[4].slots").isEqualTo(2)
                 .jsonPath("$.content[4].waitingCount").isEqualTo(3);
-        var forklift = jdbc.sql("select id from shift where title = 'Staplerfahrer:in'").query(String.class).single();
+        var forklift = jdbc.sql("select id from shift where title = 'Forklift Driver'").query(String.class).single();
         client.get().uri("/api/v1/shifts/{id}/waitlist", forklift)
                 .headers(headers -> headers.setBearerAuth(dispatcher))
                 .exchange()
@@ -217,7 +217,7 @@ class SeedDataIntegrationTests {
                 .exchange()
                 .expectStatus().isOk()
                 .expectBody()
-                .jsonPath("$.content[?(@.title == 'Staplerfahrer:in')].waitlist.position").isEqualTo(List.of(1));
+                .jsonPath("$.content[?(@.title == 'Forklift Driver')].waitlist.position").isEqualTo(List.of(1));
     }
 
     @Test
@@ -228,18 +228,18 @@ class SeedDataIntegrationTests {
                 .expectStatus().isOk()
                 .expectBody()
                 .jsonPath("$.content[*].name").isEqualTo(List.of(
-                        "Bankett Abend", "Lager Frühschicht", "Messe Nachtabbau", "Stapler Wels"))
+                        "Banquet evening", "Forklift Wels", "Trade fair night teardown", "Warehouse early shift"))
                 // Runs past midnight.
                 .jsonPath("$.content[2].startTime").isEqualTo("22:00")
                 .jsonPath("$.content[2].durationMinutes").isEqualTo(480)
-                .jsonPath("$.content[3].qualificationIds.length()").isEqualTo(2);
+                .jsonPath("$.content[1].qualificationIds.length()").isEqualTo(2);
 
         client.get().uri("/api/v1/shift-templates")
                 .headers(headers -> headers.setBearerAuth(login("dispatcher.alpen@example.com", "DASHBOARD")))
                 .exchange()
                 .expectStatus().isOk()
                 .expectBody()
-                .jsonPath("$.content[*].name").isEqualTo(List.of("Einlass Konzert"));
+                .jsonPath("$.content[*].name").isEqualTo(List.of("Concert Admission"));
     }
 
     @Test
@@ -256,7 +256,7 @@ class SeedDataIntegrationTests {
                 .exchange()
                 .expectStatus().isOk()
                 .expectBody()
-                .jsonPath("$.content[*].title").isEqualTo(List.of("Lagerunterstützung", "Staplerfahrer:in", "Wareneingang"))
+                .jsonPath("$.content[*].title").isEqualTo(List.of("Warehouse Support", "Forklift Driver", "Goods Receiving"))
                 .jsonPath("$.content[0].confirmedCount").isEqualTo(1)
                 .jsonPath("$.content[1].confirmedCount").isEqualTo(2)
                 .jsonPath("$.content[2].status").isEqualTo("CANCELLED");
@@ -265,7 +265,7 @@ class SeedDataIntegrationTests {
                 .exchange()
                 .expectStatus().isOk()
                 .expectBody()
-                .jsonPath("$.content[*].title").isEqualTo(List.of("Inventur"));
+                .jsonPath("$.content[*].title").isEqualTo(List.of("Stocktaking"));
     }
 
     @Test
@@ -277,7 +277,7 @@ class SeedDataIntegrationTests {
                 .expectStatus().isOk()
                 .expectBody()
                 .jsonPath("$.content[*].status").isEqualTo(List.of("OPEN", "OPEN", "DECLINED", "ACCEPTED", "WITHDRAWN"))
-                .jsonPath("$.content[2].declineReason").isEqualTo("An diesem Wochenende sind wir leider ausgebucht.")
+                .jsonPath("$.content[2].declineReason").isEqualTo("Sorry, we're fully booked that weekend.")
                 .jsonPath("$.content[3].shiftId").isNotEmpty()
                 .jsonPath("$.content[0].requestedBy").isEqualTo("Petra Wimmer");
         client.get().uri("/api/v1/staff-requests")
@@ -286,7 +286,7 @@ class SeedDataIntegrationTests {
                 .expectStatus().isOk()
                 .expectBody()
                 .jsonPath("$.totalElements").isEqualTo(2)
-                .jsonPath("$.content[*].role").isEqualTo(List.of("Kommissionierung", "Staplerfahrer:in"));
+                .jsonPath("$.content[*].role").isEqualTo(List.of("Order Picking", "Forklift Driver"));
     }
 
     private String login(String email, String clientType) {

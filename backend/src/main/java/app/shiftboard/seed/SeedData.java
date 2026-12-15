@@ -68,8 +68,8 @@ class SeedData implements ApplicationRunner {
                 """).param(agency).update();
         var service = qualification(agency, "Service");
         var bar = qualification(agency, "Bar");
-        var lager = qualification(agency, "Lager");
-        var staplerschein = qualification(agency, "Staplerschein");
+        var warehouseSkill = qualification(agency, "Warehouse");
+        var forkliftLicence = qualification(agency, "Forklift licence");
 
         staff(agency, "admin.donau@example.com", "ADMIN", "Martina", "Leitner", null);
         var dispatcher = staff(
@@ -77,61 +77,61 @@ class SeedData implements ApplicationRunner {
         staff(agency, "dispatcher2.donau@example.com", "DISPATCHER", "Markus", "Huber", null);
 
         var logistics = client(agency, "Nordlicht Logistik");
-        var warehouse = location(agency, logistics, "Zentrallager Linz", "Hafenstraße 12, 4020 Linz");
-        var depot = location(agency, logistics, "Umschlagplatz Wels", "Terminalstraße 5, 4600 Wels");
+        var warehouse = location(agency, logistics, "Linz Central Warehouse", "Hafenstraße 12, 4020 Linz");
+        var depot = location(agency, logistics, "Wels Freight Terminal", "Terminalstraße 5, 4600 Wels");
         var hotel = client(agency, "Hotel Lindenhof");
-        var ballroom = location(agency, hotel, "Bankettsaal", "Lindenallee 3, 4040 Linz");
+        var ballroom = location(agency, hotel, "Ballroom", "Lindenallee 3, 4040 Linz");
         var catering = client(agency, "Genusswerk Catering");
-        var hall = location(agency, catering, "Messehalle Wels", "Messeplatz 1, 4600 Wels");
+        var hall = location(agency, catering, "Wels Exhibition Hall", "Messeplatz 1, 4600 Wels");
 
-        var warehouseHelp = shift(agency, logistics, warehouse, dispatcher, "Lagerunterstützung",
-                "Sicherheitsschuhe mitbringen. Treffpunkt beim Tor 3.", 1, 6, 8, false, "16.50", 5, "PUBLISHED",
-                lager);
-        var weddingService = shift(agency, hotel, ballroom, dispatcher, "Service Hochzeit",
-                "Schwarze Hose, weißes Hemd. Treffpunkt an der Rezeption.", 2, 16, 8, true, "15.00", 6, "PUBLISHED",
+        var warehouseHelp = shift(agency, logistics, warehouse, dispatcher, "Warehouse Support",
+                "Bring safety shoes. Meet at gate 3.", 1, 6, 8, false, "16.50", 5, "PUBLISHED",
+                warehouseSkill);
+        var weddingService = shift(agency, hotel, ballroom, dispatcher, "Wedding Service",
+                "Black trousers, white shirt. Meet at reception.", 2, 16, 8, true, "15.00", 6, "PUBLISHED",
                 service);
-        var weddingBar = shift(agency, hotel, ballroom, dispatcher, "Barkeeper:in Hochzeit", null, 2, 17, 7, true,
+        var weddingBar = shift(agency, hotel, ballroom, dispatcher, "Wedding Bartender", null, 2, 17, 7, true,
                 "17.50", 2, "PUBLISHED", bar);
         // Full, with a waitlist, and more than a day away: a worker who drops out hands the spot to the first in line.
-        var forklift = shift(agency, logistics, depot, dispatcher, "Staplerfahrer:in", "Staplerschein nicht vergessen.",
-                3, 7, 8, false, "19.00", 2, "PUBLISHED", lager, staplerschein);
-        shift(agency, catering, hall, dispatcher, "Auf- und Abbau Messe", null, 5, 8, 6, true, "14.50", 8,
+        var forklift = shift(agency, logistics, depot, dispatcher, "Forklift Driver", "Don't forget your forklift licence.",
+                3, 7, 8, false, "19.00", 2, "PUBLISHED", warehouseSkill, forkliftLicence);
+        shift(agency, catering, hall, dispatcher, "Trade Fair Setup", null, 5, 8, 6, true, "14.50", 8,
                 "PUBLISHED");
-        shift(agency, catering, hall, dispatcher, "Service Firmenfeier", null, 9, 17, 6, true, "15.50", 10, "DRAFT",
+        shift(agency, catering, hall, dispatcher, "Company Party Service", null, 9, 17, 6, true, "15.50", 10, "DRAFT",
                 service);
         // Took place three days ago, so that no-shows can be marked and hours approved.
-        var inventory = shift(agency, logistics, warehouse, dispatcher, "Inventur", null, -3, 7, 8, false, "16.50", 3,
-                "COMPLETED", lager);
+        var inventory = shift(agency, logistics, warehouse, dispatcher, "Stocktaking", null, -3, 7, 8, false, "16.50", 3,
+                "COMPLETED", warehouseSkill);
         // Took place about a month ago; its hours are approved, so the payroll export has rows.
-        var fair = shift(agency, catering, hall, dispatcher, "Auf- und Abbau Messe", null, -30, 8, 6, true, "14.50", 4,
+        var fair = shift(agency, catering, hall, dispatcher, "Trade Fair Setup", null, -30, 8, 6, true, "14.50", 4,
                 "COMPLETED");
         // Called off by the agency; the client portal shows it as cancelled.
-        shift(agency, logistics, warehouse, dispatcher, "Wareneingang", null, 4, 6, 8, false, "16.50", 3, "CANCELLED",
-                lager);
+        shift(agency, logistics, warehouse, dispatcher, "Goods Receiving", null, 4, 6, 8, false, "16.50", 3, "CANCELLED",
+                warehouseSkill);
         // Starts shortly after the data is seeded, so that check-in can be tried right away.
-        var conference = shiftInMinutes(agency, hotel, ballroom, dispatcher, "Service Tagung",
-                "Schwarze Hose, weißes Hemd. Treffpunkt an der Rezeption.", 20, 6, "15.00", 2, service);
+        var conference = shiftInMinutes(agency, hotel, ballroom, dispatcher, "Conference Service",
+                "Black trousers, white shirt. Meet at reception.", 20, 6, "15.00", 2, service);
 
         // Jobs that come up again and again, one of them overnight.
-        template(agency, "Lager Frühschicht", logistics, warehouse, "Lagerunterstützung",
-                "Sicherheitsschuhe mitbringen. Treffpunkt beim Tor 3.", "07:00", 8 * 60, false, "16.50", 5, lager);
-        template(agency, "Stapler Wels", logistics, depot, "Staplerfahrer:in", "Staplerschein nicht vergessen.",
-                "06:00", 8 * 60, false, "19.00", 2, lager, staplerschein);
-        template(agency, "Bankett Abend", hotel, ballroom, "Service Bankett",
-                "Schwarze Hose, weißes Hemd. Treffpunkt an der Rezeption.", "17:00", 6 * 60, true, "15.00", 6,
+        template(agency, "Warehouse early shift", logistics, warehouse, "Warehouse Support",
+                "Bring safety shoes. Meet at gate 3.", "07:00", 8 * 60, false, "16.50", 5, warehouseSkill);
+        template(agency, "Forklift Wels", logistics, depot, "Forklift Driver", "Don't forget your forklift licence.",
+                "06:00", 8 * 60, false, "19.00", 2, warehouseSkill, forkliftLicence);
+        template(agency, "Banquet evening", hotel, ballroom, "Banquet Service",
+                "Black trousers, white shirt. Meet at reception.", "17:00", 6 * 60, true, "15.00", 6,
                 service);
-        template(agency, "Messe Nachtabbau", catering, hall, "Abbau Messe", "Arbeitshandschuhe werden gestellt.",
+        template(agency, "Trade fair night teardown", catering, hall, "Trade Fair Teardown", "Work gloves are provided.",
                 "22:00", 8 * 60, true, "16.00", 8);
 
         var lena = worker(agency, 1,"Lena", "Hofer", "1996-03-14", "ACTIVE", 60, service, bar);
-        var jakob = worker(agency, 2, "Jakob", "Steiner", "1988-11-02", "ACTIVE", 52, lager, staplerschein);
+        var jakob = worker(agency, 2, "Jakob", "Steiner", "1988-11-02", "ACTIVE", 52, warehouseSkill, forkliftLicence);
         var mira = worker(agency, 3, "Mira", "Aigner", "2001-07-23", "ACTIVE", 45, service);
         var felix = worker(agency, 4, "Felix", "Brandner", "1993-01-30", "ACTIVE", 31, bar);
         var sophie = worker(agency, 5, "Sophie", "Lechner", "1999-09-08", "ACTIVE", 24, service, bar);
-        var paul = worker(agency, 6, "Paul", "Winkler", "1985-05-19", "ACTIVE", 17, lager);
+        var paul = worker(agency, 6, "Paul", "Winkler", "1985-05-19", "ACTIVE", 17, warehouseSkill);
         worker(agency, 7, "Simon", "Egger", "1979-12-11", "INACTIVE", 12, service);
         worker(agency, 8, "Emma", "Koller", "2003-04-27", "PENDING", 3, service);
-        worker(agency, 9, "Lukas", "Reiter", "1991-08-05", "PENDING", 2, lager, staplerschein);
+        worker(agency, 9, "Lukas", "Reiter", "1991-08-05", "PENDING", 2, warehouseSkill, forkliftLicence);
         worker(agency, 10, "Nina", "Hauser", "2005-02-16", "PENDING", 1);
         worker(agency, 11, "David", "Pichler", "1997-10-21", "PENDING", 0, bar);
 
@@ -172,26 +172,26 @@ class SeedData implements ApplicationRunner {
 
         // Petra has asked for staff (ADR 0032): two requests wait for a dispatcher, the warehouse help
         // came from one, one was declined and one she took back herself.
-        staffRequest(agency, logistics, warehouse, petra, "Kommissionierung", "Sicherheitsschuhe mitbringen.", 6, 6, 8,
+        staffRequest(agency, logistics, warehouse, petra, "Order Picking", "Bring safety shoes.", 6, 6, 8,
                 false, 4, "OPEN", null, null, 1);
-        staffRequest(agency, logistics, depot, petra, "Staplerfahrer:in", "Nur mit gültigem Staplerschein.", 8, 7, 8,
+        staffRequest(agency, logistics, depot, petra, "Forklift Driver", "Valid forklift licence required.", 8, 7, 8,
                 true, 2, "OPEN", null, null, 0);
-        staffRequest(agency, logistics, warehouse, petra, "Lagerunterstützung", "Tor 3, bitte pünktlich.", 1, 6, 8,
+        staffRequest(agency, logistics, warehouse, petra, "Warehouse Support", "Gate 3, please be on time.", 1, 6, 8,
                 false, 5, "ACCEPTED", warehouseHelp, null, 4);
-        staffRequest(agency, logistics, warehouse, petra, "Inventur Wochenende", null, 12, 8, 6, false, 6,
-                "DECLINED", null, "An diesem Wochenende sind wir leider ausgebucht.", 3);
-        staffRequest(agency, logistics, depot, petra, "Verladung", null, 10, 14, 4, false, 3, "WITHDRAWN", null, null,
+        staffRequest(agency, logistics, warehouse, petra, "Weekend Stocktaking", null, 12, 8, 6, false, 6,
+                "DECLINED", null, "Sorry, we're fully booked that weekend.", 3);
+        staffRequest(agency, logistics, depot, petra, "Loading", null, 10, 14, 4, false, 3, "WITHDRAWN", null, null,
                 5);
 
         // Lena asked about the wedding and has no answer yet; Jakob got his confirmation.
         var lenaChat = conversation(agency, lena);
         message(agency, lenaChat, weddingService, null, true, "TEXT", null,
-                "Hallo, gibt es vor Ort einen Parkplatz für Mitarbeiter:innen?", 2, false);
+                "Hi, is there staff parking on site?", 2, false);
         var jakobChat = conversation(agency, jakob);
         message(agency, jakobChat, warehouseHelp, null, false, "SYSTEM", "CLAIM_CONFIRMED",
-                "Deine Schicht „Lagerunterstützung“ ist bestätigt.", 30, true);
+                "Your shift “Warehouse Support” is confirmed.", 30, true);
         message(agency, jakobChat, warehouseHelp, dispatcher, false, "TEXT", null,
-                "Danke, dass du einspringst! Bitte melde dich beim Tor 3.", 25, true);
+                "Thanks for stepping in! Please report to gate 3.", 25, true);
     }
 
     private UUID conversation(UUID agencyId, UUID workerId) {
@@ -233,10 +233,10 @@ class SeedData implements ApplicationRunner {
                 agency, "dispatcher.alpen@example.com", "DISPATCHER", "Julia", "Moser", "+43 660 5550192");
 
         var arena = client(agency, "Gipfelarena");
-        var stadium = location(agency, arena, "Haupteingang", "Arenaweg 2, 6020 Innsbruck");
-        shift(agency, arena, stadium, dispatcher, "Einlass Konzert", null, 4, 17, 6, true, "15.00", 12, "PUBLISHED",
+        var stadium = location(agency, arena, "Main Entrance", "Arenaweg 2, 6020 Innsbruck");
+        shift(agency, arena, stadium, dispatcher, "Concert Admission", null, 4, 17, 6, true, "15.00", 12, "PUBLISHED",
                 service);
-        template(agency, "Einlass Konzert", arena, stadium, "Einlass Konzert", null, "17:00", 6 * 60, true, "15.00",
+        template(agency, "Concert Admission", arena, stadium, "Concert Admission", null, "17:00", 6 * 60, true, "15.00",
                 12, service);
 
         worker(agency, 12,"Tobias", "Gruber", "1990-06-09", "ACTIVE", 20, service);
