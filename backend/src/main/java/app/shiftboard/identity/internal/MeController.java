@@ -41,13 +41,24 @@ class MeController {
                         .map(details -> new ClientSummary(details.id(), details.name()))
                         .orElseThrow()
                 : null;
+        // Workers have their name in the worker profile, not on the account.
+        var hasName = account.getRole() != Role.WORKER;
         return new CurrentUser(
-                account.getId(), account.getEmail(), account.getRole(), agencies.current(), worker, client);
+                account.getId(),
+                account.getEmail(),
+                hasName ? account.getFirstName() : null,
+                hasName ? account.getLastName() : null,
+                account.getRole(),
+                agencies.current(),
+                worker,
+                client);
     }
 
     record CurrentUser(
             UUID id,
             String email,
+            @JsonInclude(JsonInclude.Include.NON_NULL) String firstName,
+            @JsonInclude(JsonInclude.Include.NON_NULL) String lastName,
             Role role,
             AgencySummary agency,
             @JsonInclude(JsonInclude.Include.NON_NULL) WorkerProfile worker,

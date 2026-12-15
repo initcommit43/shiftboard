@@ -12,6 +12,10 @@ class _$CurrentUser extends CurrentUser {
   @override
   final String email;
   @override
+  final String? firstName;
+  @override
+  final String? lastName;
+  @override
   final Role role;
   @override
   final AgencySummary agency;
@@ -26,6 +30,8 @@ class _$CurrentUser extends CurrentUser {
   _$CurrentUser._(
       {required this.id,
       required this.email,
+      this.firstName,
+      this.lastName,
       required this.role,
       required this.agency,
       this.worker,
@@ -44,6 +50,8 @@ class _$CurrentUser extends CurrentUser {
     return other is CurrentUser &&
         id == other.id &&
         email == other.email &&
+        firstName == other.firstName &&
+        lastName == other.lastName &&
         role == other.role &&
         agency == other.agency &&
         worker == other.worker &&
@@ -55,6 +63,8 @@ class _$CurrentUser extends CurrentUser {
     var _$hash = 0;
     _$hash = $jc(_$hash, id.hashCode);
     _$hash = $jc(_$hash, email.hashCode);
+    _$hash = $jc(_$hash, firstName.hashCode);
+    _$hash = $jc(_$hash, lastName.hashCode);
     _$hash = $jc(_$hash, role.hashCode);
     _$hash = $jc(_$hash, agency.hashCode);
     _$hash = $jc(_$hash, worker.hashCode);
@@ -68,6 +78,8 @@ class _$CurrentUser extends CurrentUser {
     return (newBuiltValueToStringHelper(r'CurrentUser')
           ..add('id', id)
           ..add('email', email)
+          ..add('firstName', firstName)
+          ..add('lastName', lastName)
           ..add('role', role)
           ..add('agency', agency)
           ..add('worker', worker)
@@ -86,6 +98,14 @@ class CurrentUserBuilder implements Builder<CurrentUser, CurrentUserBuilder> {
   String? _email;
   String? get email => _$this._email;
   set email(String? email) => _$this._email = email;
+
+  String? _firstName;
+  String? get firstName => _$this._firstName;
+  set firstName(String? firstName) => _$this._firstName = firstName;
+
+  String? _lastName;
+  String? get lastName => _$this._lastName;
+  set lastName(String? lastName) => _$this._lastName = lastName;
 
   Role? _role;
   Role? get role => _$this._role;
@@ -112,6 +132,8 @@ class CurrentUserBuilder implements Builder<CurrentUser, CurrentUserBuilder> {
     if ($v != null) {
       _id = $v.id;
       _email = $v.email;
+      _firstName = $v.firstName;
+      _lastName = $v.lastName;
       _role = $v.role;
       _agency = $v.agency.toBuilder();
       _worker = $v.worker?.toBuilder();
@@ -142,6 +164,8 @@ class CurrentUserBuilder implements Builder<CurrentUser, CurrentUserBuilder> {
             id: BuiltValueNullFieldError.checkNotNull(id, r'CurrentUser', 'id'),
             email: BuiltValueNullFieldError.checkNotNull(
                 email, r'CurrentUser', 'email'),
+            firstName: firstName,
+            lastName: lastName,
             role: BuiltValueNullFieldError.checkNotNull(
                 role, r'CurrentUser', 'role'),
             agency: agency.build(),

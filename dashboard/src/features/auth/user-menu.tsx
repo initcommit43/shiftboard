@@ -21,6 +21,7 @@ export function UserMenu() {
   const logout = useLogout()
   const knownRole = known(Role, user.role)
   const role = knownRole ? t(`roles.${knownRole}`) : t('unknownValue')
+  const name = [user.firstName, user.lastName].filter(Boolean).join(' ')
 
   return (
     <DropdownMenu>
@@ -32,16 +33,17 @@ export function UserMenu() {
           aria-hidden
           className="type-caption grid size-9 place-items-center rounded-full bg-action font-semibold text-on-action"
         >
-          {initials(user.email.split('@')[0] ?? '')}
+          {initials(name || (user.email.split('@')[0] ?? ''))}
         </span>
         <span className="hidden min-w-0 sm:block">
-          <span className="type-button-sm block truncate">{user.email}</span>
+          <span className="type-button-sm block truncate">{name || user.email}</span>
           <span className="type-caption block text-ink-secondary">{role}</span>
         </span>
         <ChevronDown aria-hidden className="size-4" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64">
         <DropdownMenuLabel>
+          {name && <span className="block truncate">{name}</span>}
           <span className="block truncate">{user.email}</span>
           <span className="type-caption block text-ink-secondary">{role}</span>
         </DropdownMenuLabel>

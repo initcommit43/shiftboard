@@ -57,6 +57,16 @@ export interface CurrentUser {
      */
     email: string;
     /**
+     * Present for dispatchers, admins and client users. Workers have their
+     * name in `worker`.
+     * 
+     */
+    firstName?: string;
+    /**
+     * Present together with `firstName`.
+     */
+    lastName?: string;
+    /**
      * 
      */
     role: Role;
@@ -99,6 +109,8 @@ export function CurrentUserFromJSONTyped(json: any, ignoreDiscriminator: boolean
         
         'id': json['id'],
         'email': json['email'],
+        'firstName': json['firstName'] == null ? undefined : json['firstName'],
+        'lastName': json['lastName'] == null ? undefined : json['lastName'],
         'role': RoleFromJSON(json['role']),
         'agency': AgencySummaryFromJSON(json['agency']),
         'worker': json['worker'] == null ? undefined : WorkerProfileFromJSON(json['worker']),
@@ -119,6 +131,8 @@ export function CurrentUserToJSONTyped(value?: CurrentUser | null, ignoreDiscrim
         
         'id': value['id'],
         'email': value['email'],
+        'firstName': value['firstName'],
+        'lastName': value['lastName'],
         'role': RoleToJSON(value['role']),
         'agency': AgencySummaryToJSON(value['agency']),
         'worker': WorkerProfileToJSON(value['worker']),

@@ -41,7 +41,8 @@ class AuthIntegrationTests extends IntegrationTest {
                 .jsonPath("$.role").isEqualTo("WORKER")
                 .jsonPath("$.agency.id").isEqualTo(agency.id().toString())
                 .jsonPath("$.worker.id").isNotEmpty()
-                .jsonPath("$.worker.status").isEqualTo("PENDING");
+                .jsonPath("$.worker.status").isEqualTo("PENDING")
+                .jsonPath("$.firstName").doesNotExist();
     }
 
     @Test
@@ -56,6 +57,8 @@ class AuthIntegrationTests extends IntegrationTest {
                     .expectBody()
                     .jsonPath("$.email").isEqualTo(email)
                     .jsonPath("$.role").isEqualTo(role.name())
+                    .jsonPath("$.firstName").isEqualTo("Anna")
+                    .jsonPath("$.lastName").isEqualTo("Berger")
                     .jsonPath("$.agency.name").isEqualTo("Donau Personal")
                     .jsonPath("$.worker").doesNotExist();
         }
