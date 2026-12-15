@@ -143,7 +143,6 @@ function RequestTableFrame({ children }: { children: ReactNode }) {
         <TableRow>
           <TableHead>{t('staffRequests.columns.client')}</TableHead>
           <TableHead>{t('shifts.columns.date')}</TableHead>
-          <TableHead>{t('shifts.columns.time')}</TableHead>
           <TableHead>{t('shifts.columns.location')}</TableHead>
           <TableHead>{t('staffRequests.columns.role')}</TableHead>
           <TableHead>{t('staffRequests.columns.workerCount')}</TableHead>
@@ -165,8 +164,12 @@ function RequestRow({ request }: { request: StaffRequest }) {
   return (
     <TableRow>
       <TableCell className="font-semibold">{request.client.name}</TableCell>
-      <TableCell className="tabular-nums">{formatShiftDate(request.startsAt, i18n.language)}</TableCell>
-      <TableCell className="tabular-nums">{formatShiftTime(t, i18n.language, request)}</TableCell>
+      <TableCell className="tabular-nums">
+        {formatShiftDate(request.startsAt, i18n.language)}
+        <span className="type-caption block text-ink-secondary">
+          {formatShiftTime(t, i18n.language, request)}
+        </span>
+      </TableCell>
       <TableCell>{request.location.name}</TableCell>
       <TableCell className="max-w-[18rem]">
         <span className="font-semibold">{request.role}</span>
@@ -197,7 +200,7 @@ function Handling({ request }: { request: StaffRequest }) {
   switch (request.status) {
     case StaffRequestStatus.OPEN:
       return (
-        <div className="flex items-center justify-end gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
           <Button asChild size="sm">
             <Link
               to={`/shifts/new?request=${request.id}`}
@@ -245,7 +248,7 @@ function RequestTableSkeleton() {
       <RequestTableFrame>
         {Array.from({ length: SKELETON_ROWS }, (_, row) => (
           <TableRow key={row}>
-            {['w-32', 'w-24', 'w-24', 'w-28', 'w-32', 'w-8', 'w-28', 'w-40'].map((width, cell) => (
+            {['w-32', 'w-24', 'w-28', 'w-32', 'w-8', 'w-28', 'w-40'].map((width, cell) => (
               <TableCell key={cell}>
                 <Skeleton className={`h-3.5 ${width}`} />
               </TableCell>
