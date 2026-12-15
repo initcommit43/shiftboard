@@ -195,8 +195,8 @@ describe('authentication', () => {
 
     it('shows the email of an account without a name', async () => {
       api.signIn()
-      const { firstName: _firstName, lastName: _lastName, ...withoutName } = api.user
-      api.user = withoutName
+      const { id, email, role, agency } = api.user
+      api.user = { id, email, role, agency }
       renderApp('/signups')
 
       expect(await screen.findByRole('button', { name: 'Benutzermenü' })).toHaveTextContent(
