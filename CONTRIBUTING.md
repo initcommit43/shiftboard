@@ -52,7 +52,7 @@ feat(shift): reject claims on shifts that have started
 - Title in Conventional Commit style; it becomes the commit on `main`, because pull requests are squash merged.
 - Fill in the template: what and why, how it was tested, screenshots for UI changes, linked issue.
 - CI must be green.
-- Working solo: review your own pull request after a break, against the Definition of Done. With a team: one approval from someone else.
+- Review your own pull request after a break, against the Definition of Done.
 
 ## Definition of Done
 
