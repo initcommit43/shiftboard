@@ -2764,6 +2764,14 @@ components:
         email:
           type: string
           format: email
+        firstName:
+          description: |
+            Present for dispatchers, admins and client users. Workers have their
+            name in `worker`.
+          type: string
+        lastName:
+          description: Present together with `firstName`.
+          type: string
         role:
           $ref: "#/components/schemas/Role"
         agency:

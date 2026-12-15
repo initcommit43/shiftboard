@@ -62,6 +62,7 @@ class ClientUserIntegrationTests extends IntegrationTest {
         get("/api/v1/me", tokens).expectStatus().isOk()
                 .expectBody()
                 .jsonPath("$.role").isEqualTo("CLIENT")
+                .jsonPath("$.firstName").isEqualTo("Petra")
                 .jsonPath("$.client.id").isEqualTo(clientId.toString())
                 .jsonPath("$.client.name").isEqualTo("Nordlicht Logistik")
                 .jsonPath("$.worker").doesNotExist();

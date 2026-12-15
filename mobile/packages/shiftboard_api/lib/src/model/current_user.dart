@@ -17,6 +17,8 @@ part 'current_user.g.dart';
 /// Properties:
 /// * [id]
 /// * [email]
+/// * [firstName] - Present for dispatchers, admins and client users. Workers have their name in `worker`.
+/// * [lastName] - Present together with `firstName`.
 /// * [role]
 /// * [agency]
 /// * [worker] - Present when the role is `WORKER`.
@@ -28,6 +30,14 @@ abstract class CurrentUser implements Built<CurrentUser, CurrentUserBuilder> {
 
   @BuiltValueField(wireName: r'email')
   String get email;
+
+  /// Present for dispatchers, admins and client users. Workers have their name in `worker`.
+  @BuiltValueField(wireName: r'firstName')
+  String? get firstName;
+
+  /// Present together with `firstName`.
+  @BuiltValueField(wireName: r'lastName')
+  String? get lastName;
 
   @BuiltValueField(wireName: r'role')
   Role get role;
@@ -77,6 +87,20 @@ class _$CurrentUserSerializer implements PrimitiveSerializer<CurrentUser> {
       object.email,
       specifiedType: const FullType(String),
     );
+    if (object.firstName != null) {
+      yield r'firstName';
+      yield serializers.serialize(
+        object.firstName,
+        specifiedType: const FullType(String),
+      );
+    }
+    if (object.lastName != null) {
+      yield r'lastName';
+      yield serializers.serialize(
+        object.lastName,
+        specifiedType: const FullType(String),
+      );
+    }
     yield r'role';
     yield serializers.serialize(
       object.role,
@@ -139,6 +163,22 @@ class _$CurrentUserSerializer implements PrimitiveSerializer<CurrentUser> {
             specifiedType: const FullType(String),
           ) as String;
           result.email = valueDes;
+          break;
+        case r'firstName':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
+          if (valueDes == null) continue;
+          result.firstName = valueDes;
+          break;
+        case r'lastName':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
+          if (valueDes == null) continue;
+          result.lastName = valueDes;
           break;
         case r'role':
           final valueDes = serializers.deserialize(
