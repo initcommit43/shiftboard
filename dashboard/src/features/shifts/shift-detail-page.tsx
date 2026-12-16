@@ -17,7 +17,7 @@ import { ClaimsSection } from './claims-section'
 import { formatShiftDate, formatShiftTime, statusBadge } from './format'
 import { usePublishShift, useShift } from './queries'
 import { SaveAsTemplate } from './save-as-template'
-import { isEditable, shiftSource, sourceToTemplate } from './shift-draft'
+import { shiftSource, sourceToTemplate } from './shift-draft'
 import { WaitlistSection } from './waitlist-section'
 
 export function ShiftDetailPage() {
@@ -68,14 +68,6 @@ export function ShiftDetailPage() {
   )
 }
 
-/** A draft or published shift can be called off until it has ended. */
-function isCancellable(shift: Shift) {
-  return (
-    (shift.status === ShiftStatus.DRAFT || shift.status === ShiftStatus.PUBLISHED) &&
-    shift.endsAt.getTime() > Date.now()
-  )
-}
-
 function ShiftDetail({ shift }: { shift: Shift }) {
   const { t, i18n } = useTranslation()
   const status = statusBadge(t, shift.status)
@@ -92,7 +84,7 @@ function ShiftDetail({ shift }: { shift: Shift }) {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {isEditable(shift) && (
+          {shift.editable && (
             <Button asChild variant="outline">
               <Link to={`/shifts/${shift.id}/edit`}>
                 <Pencil aria-hidden />
@@ -110,7 +102,7 @@ function ShiftDetail({ shift }: { shift: Shift }) {
             defaultName={shift.title}
             prepare={() => sourceToTemplate(shiftSource(shift))}
           />
-          {isCancellable(shift) && <CancelShift shift={shift} />}
+          {shift.cancellable && <CancelShift shift={shift} />}
           {shift.status === ShiftStatus.DRAFT && (
             <Button
               disabled={publish.isPending}

@@ -10,7 +10,7 @@ import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 
 import { useShift, useShiftFormOptions } from './queries'
-import { editDraftFrom, isEditable } from './shift-draft'
+import { editDraftFrom } from './shift-draft'
 import { ShiftForm } from './shift-form'
 
 /** Changes a draft, or a published shift that has not started (ADR 0026). */
@@ -74,7 +74,7 @@ function EditShift({ shiftId }: { shiftId: string }) {
     )
   }
 
-  if (!isEditable(shift.data)) {
+  if (!shift.data.editable) {
     return (
       <StateCard
         icon={<Lock />}

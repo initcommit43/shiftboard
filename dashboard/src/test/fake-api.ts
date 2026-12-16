@@ -4,6 +4,7 @@ import {
   type AgencySettings,
   AgencySettingsToJSON,
   AssignmentStatus,
+  CancelCause,
   CancelledBy,
   type AgencyFeatures,
   AgencyFeaturesToJSON,
@@ -502,6 +503,7 @@ export function installFakeApi() {
         assignment(3, mira, {
           status: AssignmentStatus.CANCELLED,
           cancelledBy: CancelledBy.AGENCY,
+          cancelCause: CancelCause.REMOVED,
           reason: 'Doppelt gebucht',
           decidedAt: new Date(2026, 9, 12, 13, 0),
         }),
@@ -772,7 +774,12 @@ data: ${JSON.stringify(ConversationEventToJSON(notice))}
       api.waitlists[shiftId] = []
       api.assignments[shiftId] = claims.map((it) =>
         it.status === AssignmentStatus.PENDING || it.status === AssignmentStatus.CONFIRMED
-          ? { ...it, status: AssignmentStatus.CANCELLED, cancelledBy: CancelledBy.AGENCY }
+          ? {
+              ...it,
+              status: AssignmentStatus.CANCELLED,
+              cancelledBy: CancelledBy.AGENCY,
+              cancelCause: CancelCause.SHIFT_CANCELLED,
+            }
           : it,
       )
       return json(shiftToJSON(cancelled))
@@ -805,7 +812,13 @@ data: ${JSON.stringify(ConversationEventToJSON(notice))}
       if (!holding) {
         return problem(409, 'assignment_not_active')
       }
-      next = { ...claim, status: AssignmentStatus.CANCELLED, cancelledBy: CancelledBy.AGENCY, reason }
+      next = {
+        ...claim,
+        status: AssignmentStatus.CANCELLED,
+        cancelledBy: CancelledBy.AGENCY,
+        cancelCause: CancelCause.REMOVED,
+        reason,
+      }
       freesSpot = true
     } else if (action === 'no-show') {
       if (claim.status !== AssignmentStatus.COMPLETED) {
