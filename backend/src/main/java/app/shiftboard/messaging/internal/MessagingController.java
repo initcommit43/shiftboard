@@ -5,6 +5,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
+import app.shiftboard.identity.Caller;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -110,7 +111,7 @@ class MessagingController {
     }
 
     private static UUID accountId(Jwt accessToken) {
-        return UUID.fromString(accessToken.getSubject());
+        return Caller.accountId(accessToken);
     }
 
     record MessageRequest(@NotBlank @Size(max = Message.MAX_BODY) String body, UUID shiftId) {

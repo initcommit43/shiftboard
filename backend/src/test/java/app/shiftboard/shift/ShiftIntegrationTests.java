@@ -89,6 +89,8 @@ class ShiftIntegrationTests extends IntegrationTest {
                 .expectStatus().isCreated()
                 .expectBody()
                 .jsonPath("$.status").isEqualTo("PUBLISHED")
+                .jsonPath("$.editable").isEqualTo(true)
+                .jsonPath("$.cancellable").isEqualTo(true)
                 .jsonPath("$.endIsEstimate").isEqualTo(false)
                 .jsonPath("$.description").doesNotExist()
                 .jsonPath("$.qualifications").isEmpty();

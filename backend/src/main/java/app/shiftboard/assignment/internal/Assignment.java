@@ -46,8 +46,6 @@ class Assignment {
     /** How long before the booked start a worker can check in. */
     static final Duration CHECK_IN_EARLY = Duration.ofMinutes(30);
 
-    private static final String PUBLISHED = "PUBLISHED";
-
     /** The longest stretch of approved hours. */
     private static final Duration LONGEST_WORK = Duration.ofHours(24);
 
@@ -80,6 +78,9 @@ class Assignment {
 
     @Enumerated(EnumType.STRING)
     private CancelledBy cancelledBy;
+
+    @Enumerated(EnumType.STRING)
+    private CancelCause cancelCause;
 
     /** Why the agency removed the worker; for the agency only. */
     private String reason;
@@ -140,13 +141,13 @@ class Assignment {
         if (!waitlistEnabled) {
             throw AssignmentConflictException.waitlistDisabled();
         }
-        if (!PUBLISHED.equals(shift.status())) {
+        if (shift.status() != ShiftDetails.Status.PUBLISHED) {
             throw AssignmentConflictException.shiftNotOpen();
         }
-        if (!now.isBefore(shift.startsAt())) {
+        if (shift.startedAt(now)) {
             throw AssignmentConflictException.shiftStarted();
         }
-        if (shift.takenSlots() < shift.slots()) {
+        if (!shift.full()) {
             throw AssignmentConflictException.shiftNotFull();
         }
         return new Assignment(
@@ -204,13 +205,13 @@ class Assignment {
         if (!now.isBefore(cancellableUntil(deadline))) {
             throw AssignmentConflictException.deadlinePassed();
         }
-        cancel(CancelledBy.WORKER, null, now);
+        cancel(CancelCause.WORKER, null, now);
     }
 
     /** The agency takes the worker off the shift, for a reason it keeps to itself. */
     void remove(String reason, Instant now) {
         requireHoldsSlot();
-        cancel(CancelledBy.AGENCY, reason, now);
+        cancel(CancelCause.REMOVED, reason, now);
     }
 
     /**
@@ -228,7 +229,7 @@ class Assignment {
     /** The agency called off the whole shift. */
     void cancelWithShift(Instant now) {
         requireHoldsSlot();
-        cancel(CancelledBy.AGENCY, null, now);
+        cancel(CancelCause.SHIFT_CANCELLED, null, now);
     }
 
     /**
@@ -348,9 +349,10 @@ class Assignment {
         return startsAt.minus(deadline);
     }
 
-    private void cancel(CancelledBy by, String reason, Instant now) {
+    private void cancel(CancelCause cause, String reason, Instant now) {
         status = AssignmentStatus.CANCELLED;
-        cancelledBy = by;
+        cancelCause = cause;
+        cancelledBy = cause == CancelCause.WORKER ? CancelledBy.WORKER : CancelledBy.AGENCY;
         this.reason = reason;
         decidedAt = now;
     }
@@ -407,6 +409,10 @@ class Assignment {
 
     CancelledBy getCancelledBy() {
         return cancelledBy;
+    }
+
+    CancelCause getCancelCause() {
+        return cancelCause;
     }
 
     String getReason() {

@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import { AssignmentStatus, CancelledBy } from '@/api/generated'
+import { AssignmentStatus, CancelCause, CancelledBy } from '@/api/generated'
 import {
   assignment,
   gala,
@@ -276,6 +276,7 @@ describe('hours on the shift detail page', () => {
       assignment(8, jakob, {
         status: AssignmentStatus.CANCELLED,
         cancelledBy: CancelledBy.WORKER,
+        cancelCause: CancelCause.WORKER,
         decidedAt: new Date(2026, 9, 7, 9, 0),
       }),
     ]

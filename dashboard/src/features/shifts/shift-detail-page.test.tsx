@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import { AssignmentStatus } from '@/api/generated'
+import { AssignmentStatus, type CancelCause } from '@/api/generated'
 import { gala, installFakeApi, lastWeek, problem, warehouse } from '@/test/fake-api'
 import { renderApp } from '@/test/render'
 
@@ -48,6 +48,17 @@ describe('shift detail', () => {
     expect(mira.getByText('Entfernt')).toBeInTheDocument()
     expect(mira.getByText('Grund: Doppelt gebucht')).toBeInTheDocument()
     expect(mira.queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  it('shows a cancellation with a cause newer than the dashboard as a plain cancellation', async () => {
+    api.assignments[warehouse.id] = (api.assignments[warehouse.id] ?? []).map((it) =>
+      it.status === AssignmentStatus.CANCELLED ? { ...it, cancelCause: 'EXPIRED' as CancelCause } : it,
+    )
+    renderApp(`/shifts/${warehouse.id}`)
+
+    const team = within(await screen.findByRole('region', { name: /Eingeteilt und Verlauf/ }))
+    const mira = within(team.getByRole('row', { name: /Mira Aigner/ }))
+    expect(mira.getByText('Abgesagt')).toBeInTheDocument()
   })
 
   it('shows empty states when nobody has claimed the shift', async () => {

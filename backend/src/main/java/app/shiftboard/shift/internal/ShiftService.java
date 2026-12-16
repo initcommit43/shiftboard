@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import app.shiftboard.agency.Agencies;
@@ -305,14 +306,15 @@ class ShiftService implements Shifts {
 
     // How many wait for each shift comes from the assignment module in one call, whatever the number of shifts.
     private List<ShiftResponse> responses(List<Shift> page) {
-        var createdAt = page.stream().collect(Collectors.toMap(Shift::getId, Shift::getCreatedAt));
+        var byId = page.stream().collect(Collectors.toMap(Shift::getId, Function.identity()));
         var waiting = waitlists.waitingCounts(page.stream().map(Shift::getId).toList());
+        var now = Instant.now();
         return details(page).stream()
                 .map(shift -> new ShiftResponse(
                         shift.id(),
                         shift.title(),
                         shift.description(),
-                        ShiftStatus.valueOf(shift.status()),
+                        ShiftStatus.valueOf(shift.status().name()),
                         new ClientSummary(shift.client().id(), shift.client().name()),
                         shift.location(),
                         shift.startsAt(),
@@ -323,7 +325,9 @@ class ShiftService implements Shifts {
                         shift.takenSlots(),
                         waiting.getOrDefault(shift.id(), 0),
                         shift.qualifications(),
-                        createdAt.get(shift.id())))
+                        byId.get(shift.id()).getCreatedAt(),
+                        byId.get(shift.id()).editableAt(now),
+                        byId.get(shift.id()).cancellableAt(now)))
                 .toList();
     }
 
@@ -340,7 +344,7 @@ class ShiftService implements Shifts {
                             shift.getId(),
                             shift.getTitle(),
                             shift.getDescription(),
-                            shift.getStatus().name(),
+                            ShiftDetails.Status.valueOf(shift.getStatus().name()),
                             new ShiftDetails.Client(client.id(), client.name()),
                             client.location(shift.getLocationId()).orElseThrow(),
                             shift.getStartsAt(),

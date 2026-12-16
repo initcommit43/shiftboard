@@ -4,6 +4,7 @@ import {
   type AgencySettings,
   AgencySettingsToJSON,
   AssignmentStatus,
+  CancelCause,
   CancelledBy,
   type AgencyFeatures,
   AgencyFeaturesToJSON,
@@ -122,8 +123,25 @@ export const nordlicht: Client = {
   locations: [umschlaglager, zentrallager],
 }
 
-export function shift(number: number, values: Partial<Shift> & Pick<Shift, 'title'>): Shift {
+/** What the backend works out for a shift at the time of the response (ADR 0026). */
+function shiftActions(shift: Pick<Shift, 'status' | 'startsAt' | 'endsAt'>) {
+  const now = Date.now()
   return {
+    editable:
+      shift.status === ShiftStatus.DRAFT ||
+      (shift.status === ShiftStatus.PUBLISHED && shift.startsAt.getTime() > now),
+    cancellable:
+      (shift.status === ShiftStatus.DRAFT || shift.status === ShiftStatus.PUBLISHED) &&
+      shift.endsAt.getTime() > now,
+  }
+}
+
+function shiftToJSON(value: Shift) {
+  return ShiftToJSON({ ...value, ...shiftActions(value) })
+}
+
+export function shift(number: number, values: Partial<Shift> & Pick<Shift, 'title'>): Shift {
+  const base = {
     id: `0199c3a0-0000-7000-8000-0000000004${String(number).padStart(2, '0')}`,
     status: ShiftStatus.PUBLISHED,
     client: { id: nordlicht.id, name: nordlicht.name },
@@ -139,6 +157,7 @@ export function shift(number: number, values: Partial<Shift> & Pick<Shift, 'titl
     createdAt: new Date(2026, 9, 12, 9, 30),
     ...values,
   }
+  return { ...shiftActions(base), ...base }
 }
 
 export const warehouse = shift(1, {
@@ -484,6 +503,7 @@ export function installFakeApi() {
         assignment(3, mira, {
           status: AssignmentStatus.CANCELLED,
           cancelledBy: CancelledBy.AGENCY,
+          cancelCause: CancelCause.REMOVED,
           reason: 'Doppelt gebucht',
           decidedAt: new Date(2026, 9, 12, 13, 0),
         }),
@@ -627,7 +647,7 @@ data: ${JSON.stringify(ConversationEventToJSON(notice))}
     api.shifts = [...api.shifts, created].sort(
       (a, b) => a.startsAt.getTime() - b.startsAt.getTime(),
     )
-    return json(ShiftToJSON(created), 201)
+    return json(shiftToJSON(created), 201)
   }
 
   function updateShift(shiftId: string, body: Record<string, unknown>) {
@@ -669,7 +689,7 @@ data: ${JSON.stringify(ConversationEventToJSON(notice))}
       delete updated.description
     }
     api.shifts = api.shifts.map((it) => (it === found ? updated : it))
-    return json(ShiftToJSON(updated))
+    return json(shiftToJSON(updated))
   }
 
   // Ids of new templates follow the two the fake starts with.
@@ -742,7 +762,7 @@ data: ${JSON.stringify(ConversationEventToJSON(notice))}
       return problem(404, 'shift_not_found')
     }
     if (sub === undefined) {
-      return json(ShiftToJSON(found))
+      return json(shiftToJSON(found))
     }
     const claims = api.assignments[shiftId] ?? []
     if (sub === '/cancel') {
@@ -754,10 +774,15 @@ data: ${JSON.stringify(ConversationEventToJSON(notice))}
       api.waitlists[shiftId] = []
       api.assignments[shiftId] = claims.map((it) =>
         it.status === AssignmentStatus.PENDING || it.status === AssignmentStatus.CONFIRMED
-          ? { ...it, status: AssignmentStatus.CANCELLED, cancelledBy: CancelledBy.AGENCY }
+          ? {
+              ...it,
+              status: AssignmentStatus.CANCELLED,
+              cancelledBy: CancelledBy.AGENCY,
+              cancelCause: CancelCause.SHIFT_CANCELLED,
+            }
           : it,
       )
-      return json(ShiftToJSON(cancelled))
+      return json(shiftToJSON(cancelled))
     }
     if (sub === '/assignments' && assignmentId === undefined) {
       return page(url, claims, ShiftAssignmentToJSON)
@@ -787,7 +812,13 @@ data: ${JSON.stringify(ConversationEventToJSON(notice))}
       if (!holding) {
         return problem(409, 'assignment_not_active')
       }
-      next = { ...claim, status: AssignmentStatus.CANCELLED, cancelledBy: CancelledBy.AGENCY, reason }
+      next = {
+        ...claim,
+        status: AssignmentStatus.CANCELLED,
+        cancelledBy: CancelledBy.AGENCY,
+        cancelCause: CancelCause.REMOVED,
+        reason,
+      }
       freesSpot = true
     } else if (action === 'no-show') {
       if (claim.status !== AssignmentStatus.COMPLETED) {
@@ -1324,7 +1355,7 @@ data: ${JSON.stringify(ConversationEventToJSON(notice))}
     }
     if (route === 'GET /shifts') {
       const past = url.searchParams.get('period') === 'PAST'
-      return page(url, past ? api.pastShifts : api.shifts, ShiftToJSON)
+      return page(url, past ? api.pastShifts : api.shifts, shiftToJSON)
     }
     if (route === 'GET /agency/features') {
       return json(AgencyFeaturesToJSON(api.features))
@@ -1414,7 +1445,7 @@ data: ${JSON.stringify(ConversationEventToJSON(notice))}
       }
       const published = { ...draft, status: ShiftStatus.PUBLISHED }
       api.shifts = api.shifts.map((it) => (it === draft ? published : it))
-      return json(ShiftToJSON(published))
+      return json(shiftToJSON(published))
     }
     const decision = /^POST \/workers\/([^/]+)\/(approve|reject)$/.exec(route)
     if (decision) {

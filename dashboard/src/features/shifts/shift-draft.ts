@@ -5,7 +5,6 @@ import {
   type Shift,
   type ShiftChangeRequest,
   type ShiftRequest,
-  ShiftStatus,
   type ShiftTemplate,
   type ShiftTemplateRequest,
   type StaffRequest,
@@ -185,14 +184,6 @@ function minutesOfDay(time: string) {
 function addMinutes(time: string, minutes: number) {
   const total = (minutesOfDay(time) + minutes) % MINUTES_PER_DAY
   return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`
-}
-
-/** A draft can be changed any time, a published shift until it starts (ADR 0026). */
-export function isEditable(shift: Shift) {
-  return (
-    shift.status === ShiftStatus.DRAFT ||
-    (shift.status === ShiftStatus.PUBLISHED && shift.startsAt.getTime() > Date.now())
-  )
 }
 
 /** The draft for changing a shift: everything it has, its date included. */

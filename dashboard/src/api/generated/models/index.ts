@@ -8,6 +8,7 @@ export * from './AssignmentStatus';
 export * from './AssignmentSummary';
 export * from './BroadcastRequest';
 export * from './BroadcastResult';
+export * from './CancelCause';
 export * from './CancelledBy';
 export * from './Client';
 export * from './ClientPage';

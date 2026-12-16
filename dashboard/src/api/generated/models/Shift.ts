@@ -108,6 +108,18 @@ export interface Shift {
      * 
      */
     createdAt: Date;
+    /**
+     * Whether the shift can be changed at the time of the response: a
+     * draft any time, a published shift until it starts (ADR 0026).
+     * 
+     */
+    editable: boolean;
+    /**
+     * Whether the shift can be called off at the time of the response: a
+     * draft or published shift until it ends.
+     * 
+     */
+    cancellable: boolean;
 }
 
 
@@ -130,6 +142,8 @@ export function instanceOfShift(value: object): value is Shift {
     if (!('waitingCount' in value) || value['waitingCount'] === undefined) return false;
     if (!('qualifications' in value) || value['qualifications'] === undefined) return false;
     if (!('createdAt' in value) || value['createdAt'] === undefined) return false;
+    if (!('editable' in value) || value['editable'] === undefined) return false;
+    if (!('cancellable' in value) || value['cancellable'] === undefined) return false;
     return true;
 }
 
@@ -158,6 +172,8 @@ export function ShiftFromJSONTyped(json: any, ignoreDiscriminator: boolean): Shi
         'waitingCount': json['waitingCount'],
         'qualifications': ((json['qualifications'] as Array<any>).map(QualificationFromJSON)),
         'createdAt': (json['createdAt'] == null ? json['createdAt'] : parseDateTime(json['createdAt'])),
+        'editable': json['editable'],
+        'cancellable': json['cancellable'],
     };
 }
 
@@ -187,6 +203,8 @@ export function ShiftToJSONTyped(value?: Shift | null, ignoreDiscriminator: bool
         'waitingCount': value['waitingCount'],
         'qualifications': ((value['qualifications'] as Array<any>).map(QualificationToJSON)),
         'createdAt': value['createdAt'] == null ? value['createdAt'] : serializeDateTime(value['createdAt']),
+        'editable': value['editable'],
+        'cancellable': value['cancellable'],
     };
 }
 

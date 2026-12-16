@@ -7,6 +7,7 @@ import java.util.UUID;
 
 import app.shiftboard.agency.QualificationSummary;
 import app.shiftboard.client.LocationDetails;
+import app.shiftboard.identity.Caller;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -58,7 +59,7 @@ class ShiftController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     ShiftResponse create(@Valid @RequestBody ShiftRequest request, @AuthenticationPrincipal Jwt accessToken) {
-        return shiftService.create(request, UUID.fromString(accessToken.getSubject()));
+        return shiftService.create(request, Caller.accountId(accessToken));
     }
 
     @PutMapping("/{shiftId}")
@@ -130,7 +131,9 @@ class ShiftController {
             int takenSlots,
             int waitingCount,
             List<QualificationSummary> qualifications,
-            Instant createdAt) {
+            Instant createdAt,
+            boolean editable,
+            boolean cancellable) {
     }
 
     record ShiftPage(List<ShiftResponse> content, int page, int size, long totalElements, int totalPages) {

@@ -75,6 +75,7 @@ void main() {
       takenSlots: 2,
       assignmentStatus: 'CANCELLED',
       cancelledBy: 'WORKER',
+      cancelCause: 'WORKER',
     );
     backend.on(cancelRoute, (_) => json(cancelled));
     backend.on(detailRoute, (_) => json(cancelled));
@@ -163,6 +164,7 @@ void main() {
     final removed = workerShift(
       assignmentStatus: 'CANCELLED',
       cancelledBy: 'AGENCY',
+      cancelCause: 'REMOVED',
     );
     backend.on('GET /worker/shifts', (_) => json(page([removed])));
     backend.on(detailRoute, (_) => json(removed));
@@ -181,6 +183,7 @@ void main() {
       status: 'CANCELLED',
       assignmentStatus: 'CANCELLED',
       cancelledBy: 'AGENCY',
+      cancelCause: 'SHIFT_CANCELLED',
     );
     backend.on('GET /worker/shifts', (_) => json(page([calledOff])));
     backend.on(detailRoute, (_) => json(calledOff));
@@ -190,5 +193,46 @@ void main() {
       find.text('Donau Personal hat diese Schicht abgesagt.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets(
+    'says the worker was removed when the shift was called off later',
+    (tester) async {
+      final removedThenCalledOff = workerShift(
+        status: 'CANCELLED',
+        assignmentStatus: 'CANCELLED',
+        cancelledBy: 'AGENCY',
+        cancelCause: 'REMOVED',
+      );
+      backend.on(
+        'GET /worker/shifts',
+        (_) => json(page([removedThenCalledOff])),
+      );
+      backend.on(detailRoute, (_) => json(removedThenCalledOff));
+      await openDetail(tester);
+
+      expect(
+        find.text('Donau Personal hat dich aus dieser Schicht genommen.'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Donau Personal hat diese Schicht abgesagt.'),
+        findsNothing,
+      );
+    },
+  );
+
+  testWidgets('shows no note for a cause newer than the app', (tester) async {
+    final cancelled = workerShift(
+      assignmentStatus: 'CANCELLED',
+      cancelledBy: 'AGENCY',
+      cancelCause: 'EXPIRED',
+    );
+    backend.on('GET /worker/shifts', (_) => json(page([cancelled])));
+    backend.on(detailRoute, (_) => json(cancelled));
+    await openDetail(tester);
+
+    expect(find.text('Storniert'), findsOneWidget);
+    expect(find.textContaining('Donau Personal hat'), findsNothing);
   });
 }

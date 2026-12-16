@@ -6,6 +6,7 @@ import java.util.Map;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 
+import app.shiftboard.identity.Caller;
 import app.shiftboard.identity.Role;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -110,7 +111,7 @@ class SecurityConfiguration {
 
     private static JwtAuthenticationConverter jwtAuthenticationConverter() {
         var authorities = new JwtGrantedAuthoritiesConverter();
-        authorities.setAuthoritiesClaimName(SessionService.ROLE_CLAIM);
+        authorities.setAuthoritiesClaimName(Caller.ROLE_CLAIM);
         authorities.setAuthorityPrefix("ROLE_");
         var converter = new JwtAuthenticationConverter();
         converter.setJwtGrantedAuthoritiesConverter(authorities);

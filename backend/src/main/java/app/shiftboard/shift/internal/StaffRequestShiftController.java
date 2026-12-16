@@ -2,6 +2,7 @@ package app.shiftboard.shift.internal;
 
 import java.util.UUID;
 
+import app.shiftboard.identity.Caller;
 import app.shiftboard.shift.internal.ShiftController.ShiftRequest;
 import app.shiftboard.shift.internal.ShiftController.ShiftResponse;
 import jakarta.validation.Valid;
@@ -34,6 +35,6 @@ class StaffRequestShiftController {
     ShiftResponse create(
             @PathVariable UUID requestId, @Valid @RequestBody ShiftRequest request,
             @AuthenticationPrincipal Jwt accessToken) {
-        return shiftService.createFromStaffRequest(requestId, request, UUID.fromString(accessToken.getSubject()));
+        return shiftService.createFromStaffRequest(requestId, request, Caller.accountId(accessToken));
     }
 }

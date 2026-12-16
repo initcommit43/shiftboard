@@ -18,6 +18,8 @@ class _$AssignmentSummary extends AssignmentSummary {
   @override
   final CancelledBy? cancelledBy;
   @override
+  final CancelCause? cancelCause;
+  @override
   final DateTime? checkInFrom;
   @override
   final DateTime? checkedInAt;
@@ -36,6 +38,7 @@ class _$AssignmentSummary extends AssignmentSummary {
       required this.claimedAt,
       this.cancellableUntil,
       this.cancelledBy,
+      this.cancelCause,
       this.checkInFrom,
       this.checkedInAt,
       this.checkedOutAt,
@@ -58,6 +61,7 @@ class _$AssignmentSummary extends AssignmentSummary {
         claimedAt == other.claimedAt &&
         cancellableUntil == other.cancellableUntil &&
         cancelledBy == other.cancelledBy &&
+        cancelCause == other.cancelCause &&
         checkInFrom == other.checkInFrom &&
         checkedInAt == other.checkedInAt &&
         checkedOutAt == other.checkedOutAt &&
@@ -72,6 +76,7 @@ class _$AssignmentSummary extends AssignmentSummary {
     _$hash = $jc(_$hash, claimedAt.hashCode);
     _$hash = $jc(_$hash, cancellableUntil.hashCode);
     _$hash = $jc(_$hash, cancelledBy.hashCode);
+    _$hash = $jc(_$hash, cancelCause.hashCode);
     _$hash = $jc(_$hash, checkInFrom.hashCode);
     _$hash = $jc(_$hash, checkedInAt.hashCode);
     _$hash = $jc(_$hash, checkedOutAt.hashCode);
@@ -88,6 +93,7 @@ class _$AssignmentSummary extends AssignmentSummary {
           ..add('claimedAt', claimedAt)
           ..add('cancellableUntil', cancellableUntil)
           ..add('cancelledBy', cancelledBy)
+          ..add('cancelCause', cancelCause)
           ..add('checkInFrom', checkInFrom)
           ..add('checkedInAt', checkedInAt)
           ..add('checkedOutAt', checkedOutAt)
@@ -122,6 +128,11 @@ class AssignmentSummaryBuilder
   set cancelledBy(CancelledBy? cancelledBy) =>
       _$this._cancelledBy = cancelledBy;
 
+  CancelCause? _cancelCause;
+  CancelCause? get cancelCause => _$this._cancelCause;
+  set cancelCause(CancelCause? cancelCause) =>
+      _$this._cancelCause = cancelCause;
+
   DateTime? _checkInFrom;
   DateTime? get checkInFrom => _$this._checkInFrom;
   set checkInFrom(DateTime? checkInFrom) => _$this._checkInFrom = checkInFrom;
@@ -152,6 +163,7 @@ class AssignmentSummaryBuilder
       _claimedAt = $v.claimedAt;
       _cancellableUntil = $v.cancellableUntil;
       _cancelledBy = $v.cancelledBy;
+      _cancelCause = $v.cancelCause;
       _checkInFrom = $v.checkInFrom;
       _checkedInAt = $v.checkedInAt;
       _checkedOutAt = $v.checkedOutAt;
@@ -185,6 +197,7 @@ class AssignmentSummaryBuilder
               claimedAt, r'AssignmentSummary', 'claimedAt'),
           cancellableUntil: cancellableUntil,
           cancelledBy: cancelledBy,
+          cancelCause: cancelCause,
           checkInFrom: checkInFrom,
           checkedInAt: checkedInAt,
           checkedOutAt: checkedOutAt,
