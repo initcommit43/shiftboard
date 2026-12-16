@@ -375,12 +375,13 @@ String? _claimNote(
   final assignment = shift.assignment;
   if (assignment == null) return null;
   if (assignment.status == AssignmentStatus.CANCELLED) {
-    if (assignment.cancelledBy == CancelledBy.WORKER) {
-      return l10n.claimCancelledByYou;
-    }
-    return shift.status == ShiftStatus.CANCELLED
-        ? l10n.shiftCancelledByAgency(agency)
-        : l10n.claimRemovedByAgency(agency);
+    return switch (assignment.cancelCause) {
+      CancelCause.WORKER => l10n.claimCancelledByYou,
+      CancelCause.REMOVED => l10n.claimRemovedByAgency(agency),
+      CancelCause.SHIFT_CANCELLED => l10n.shiftCancelledByAgency(agency),
+      // A cause newer than the app: the status badge says it was cancelled.
+      _ => null,
+    };
   }
   // Once check-in is open, the bar offers that instead of dropping out.
   if (shift.checkInAt(now).hasAction) return null;

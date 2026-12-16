@@ -241,6 +241,7 @@ void main() {
         waitlistEnabled: true,
         assignmentStatus: 'CANCELLED',
         cancelledBy: 'WORKER',
+        cancelCause: 'WORKER',
       );
       backend.on('GET /worker/shifts', (_) => json(page([claimed])));
       backend.on(detailRoute, (_) => json(claimed));
