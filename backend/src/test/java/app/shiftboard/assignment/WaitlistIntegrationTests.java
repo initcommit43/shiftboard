@@ -1,5 +1,6 @@
 package app.shiftboard.assignment;
 
+import static app.shiftboard.Concurrently.atOnce;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
@@ -14,8 +15,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.Callable;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.Executors;
 
 import app.shiftboard.IntegrationTest;
 import app.shiftboard.TestData;
@@ -853,24 +852,5 @@ class WaitlistIntegrationTests extends IntegrationTest {
 
     int takenSlots(UUID shiftId) {
         return jdbc.sql("select taken_slots from shift where id = ?").param(shiftId).query(Integer.class).single();
-    }
-
-    /** Runs the calls at the same moment, each on its own thread, and returns what they answered. */
-    static <T> List<T> atOnce(List<Callable<T>> calls) throws Exception {
-        var start = new CountDownLatch(1);
-        try (var executor = Executors.newFixedThreadPool(calls.size())) {
-            var pending = calls.stream()
-                    .map(call -> executor.submit(() -> {
-                        start.await();
-                        return call.call();
-                    }))
-                    .toList();
-            start.countDown();
-            var results = new ArrayList<T>();
-            for (var result : pending) {
-                results.add(result.get());
-            }
-            return results;
-        }
     }
 }

@@ -1,18 +1,16 @@
 package app.shiftboard.assignment;
 
+import static app.shiftboard.Concurrently.atOnce;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.Callable;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.Executors;
 
 import app.shiftboard.IntegrationTest;
 import app.shiftboard.TestData;
@@ -445,24 +443,5 @@ class ShiftAssignmentIntegrationTests extends IntegrationTest {
                 .jsonPath("$.errors.length()").isEqualTo(1)
                 .jsonPath("$.errors[0].field").isEqualTo(field)
                 .jsonPath("$.errors[0].code").isEqualTo(code);
-    }
-
-    /** Runs the calls at the same moment, each on its own thread, and returns what they answered. */
-    private static <T> List<T> atOnce(List<Callable<T>> calls) throws Exception {
-        var start = new CountDownLatch(1);
-        try (var executor = Executors.newFixedThreadPool(calls.size())) {
-            var pending = calls.stream()
-                    .map(call -> executor.submit(() -> {
-                        start.await();
-                        return call.call();
-                    }))
-                    .toList();
-            start.countDown();
-            var results = new ArrayList<T>();
-            for (var result : pending) {
-                results.add(result.get());
-            }
-            return results;
-        }
     }
 }
