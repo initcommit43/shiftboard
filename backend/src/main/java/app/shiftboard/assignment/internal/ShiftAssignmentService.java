@@ -6,9 +6,7 @@ import java.util.UUID;
 import java.util.function.Function;
 
 import app.shiftboard.agency.TenantContext;
-import app.shiftboard.assignment.AssignmentCancelled;
 import app.shiftboard.assignment.AssignmentConfirmed;
-import app.shiftboard.assignment.AssignmentRejected;
 import app.shiftboard.assignment.internal.ShiftAssignmentController.AssignedWorker;
 import app.shiftboard.assignment.internal.ShiftAssignmentController.HoursResponse;
 import app.shiftboard.assignment.internal.ShiftAssignmentController.ShiftAssignmentPage;
@@ -16,7 +14,6 @@ import app.shiftboard.assignment.internal.ShiftAssignmentController.ShiftAssignm
 import app.shiftboard.shift.ShiftDetails;
 import app.shiftboard.shift.Shifts;
 import app.shiftboard.system.ApiException;
-import app.shiftboard.system.ConflictRetry;
 import app.shiftboard.system.InvalidFieldException;
 import app.shiftboard.worker.Workers;
 import org.springframework.context.ApplicationEventPublisher;
@@ -39,7 +36,7 @@ class ShiftAssignmentService {
 
     private final Shifts shifts;
 
-    private final Waitlist waitlist;
+    private final Bookings bookings;
 
     private final Workers workers;
 
@@ -48,11 +45,11 @@ class ShiftAssignmentService {
     private final TransactionTemplate transactions;
 
     ShiftAssignmentService(
-            AssignmentRepository assignments, Shifts shifts, Waitlist waitlist, Workers workers,
+            AssignmentRepository assignments, Shifts shifts, Bookings bookings, Workers workers,
             ApplicationEventPublisher events, TransactionTemplate transactions) {
         this.assignments = assignments;
         this.shifts = shifts;
-        this.waitlist = waitlist;
+        this.bookings = bookings;
         this.workers = workers;
         this.events = events;
         this.transactions = transactions;
@@ -83,35 +80,14 @@ class ShiftAssignmentService {
         });
     }
 
-    /**
-     * Rejecting frees the spot, for the first in line on the waitlist (ADR 0029). It changes the
-     * shift too, so it is repeated on a conflict there.
-     */
+    /** Rejecting frees the spot, for the first in line on the waitlist (ADR 0029). */
     ShiftAssignmentResponse reject(UUID shiftId, UUID assignmentId) {
-        return ConflictRetry.run(() -> change(shiftId, assignmentId, assignment -> {
-            assignment.reject(Instant.now());
-            shifts.release(shiftId);
-            events.publishEvent(new AssignmentRejected(
-                    TenantContext.require(), assignment.getId(), shiftId, assignment.getWorkerId()));
-            waitlist.fill(shiftId);
-            return assignment;
-        }), ConflictRetry::busy);
+        return responses(shiftId, List.of(bookings.reject(shiftId, assignmentId))).getFirst();
     }
 
-    /**
-     * Removing frees the spot, for the first in line on the waitlist (ADR 0029). It changes the
-     * shift too, so it is repeated on a conflict there.
-     */
+    /** Removing frees the spot, for the first in line on the waitlist (ADR 0029). */
     ShiftAssignmentResponse remove(UUID shiftId, UUID assignmentId, String reason) {
-        return ConflictRetry.run(() -> change(shiftId, assignmentId, assignment -> {
-            assignment.remove(reason, Instant.now());
-            shifts.release(shiftId);
-            events.publishEvent(new AssignmentCancelled(
-                    TenantContext.require(), assignment.getId(), shiftId, assignment.getWorkerId(),
-                    AssignmentCancelled.Cause.REMOVED));
-            waitlist.fill(shiftId);
-            return assignment;
-        }), ConflictRetry::busy);
+        return responses(shiftId, List.of(bookings.remove(shiftId, assignmentId, reason))).getFirst();
     }
 
     /** Saves and approves the hours a worker worked; saving again replaces them (ADR 0028). */
