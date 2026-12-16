@@ -46,8 +46,6 @@ class Assignment {
     /** How long before the booked start a worker can check in. */
     static final Duration CHECK_IN_EARLY = Duration.ofMinutes(30);
 
-    private static final String PUBLISHED = "PUBLISHED";
-
     /** The longest stretch of approved hours. */
     private static final Duration LONGEST_WORK = Duration.ofHours(24);
 
@@ -140,13 +138,13 @@ class Assignment {
         if (!waitlistEnabled) {
             throw AssignmentConflictException.waitlistDisabled();
         }
-        if (!PUBLISHED.equals(shift.status())) {
+        if (shift.status() != ShiftDetails.Status.PUBLISHED) {
             throw AssignmentConflictException.shiftNotOpen();
         }
-        if (!now.isBefore(shift.startsAt())) {
+        if (shift.startedAt(now)) {
             throw AssignmentConflictException.shiftStarted();
         }
-        if (shift.takenSlots() < shift.slots()) {
+        if (!shift.full()) {
             throw AssignmentConflictException.shiftNotFull();
         }
         return new Assignment(

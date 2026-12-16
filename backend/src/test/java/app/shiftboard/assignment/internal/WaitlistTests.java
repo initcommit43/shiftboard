@@ -1,5 +1,8 @@
 package app.shiftboard.assignment.internal;
 
+import static app.shiftboard.shift.ShiftDetails.Status.CANCELLED;
+import static app.shiftboard.shift.ShiftDetails.Status.COMPLETED;
+import static app.shiftboard.shift.ShiftDetails.Status.PUBLISHED;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
@@ -27,7 +30,7 @@ class WaitlistTests {
 
     @Test
     void aWorkerJoinsTheWaitlistOfAFullShiftWithoutTakingASpot() {
-        var shift = shift("PUBLISHED", 2, 2);
+        var shift = shift(PUBLISHED, 2, 2);
 
         var entry = Assignment.join(shift, WORKER, true, BEFORE);
 
@@ -52,13 +55,13 @@ class WaitlistTests {
 
     @Test
     void joiningNeedsTheSettingAndAPublishedFullShiftThatHasNotStarted() {
-        assertConflict("waitlist_disabled", () -> Assignment.join(shift("PUBLISHED", 2, 2), WORKER, false, BEFORE));
-        assertConflict("shift_not_full", () -> Assignment.join(shift("PUBLISHED", 2, 1), WORKER, true, BEFORE));
-        assertConflict("shift_not_open", () -> Assignment.join(shift("CANCELLED", 2, 0), WORKER, true, BEFORE));
-        assertConflict("shift_not_open", () -> Assignment.join(shift("COMPLETED", 2, 2), WORKER, true, BEFORE));
-        assertConflict("shift_started", () -> Assignment.join(shift("PUBLISHED", 2, 2), WORKER, true, START));
+        assertConflict("waitlist_disabled", () -> Assignment.join(shift(PUBLISHED, 2, 2), WORKER, false, BEFORE));
+        assertConflict("shift_not_full", () -> Assignment.join(shift(PUBLISHED, 2, 1), WORKER, true, BEFORE));
+        assertConflict("shift_not_open", () -> Assignment.join(shift(CANCELLED, 2, 0), WORKER, true, BEFORE));
+        assertConflict("shift_not_open", () -> Assignment.join(shift(COMPLETED, 2, 2), WORKER, true, BEFORE));
+        assertConflict("shift_started", () -> Assignment.join(shift(PUBLISHED, 2, 2), WORKER, true, START));
         assertConflict("shift_started",
-                () -> Assignment.join(shift("PUBLISHED", 2, 2), WORKER, true, START.plusSeconds(1)));
+                () -> Assignment.join(shift(PUBLISHED, 2, 2), WORKER, true, START.plusSeconds(1)));
     }
 
     @Test
@@ -127,8 +130,8 @@ class WaitlistTests {
     void beforeTheDeadlineAFreeSpotGoesToTheFirstInLine() {
         var deadline = Duration.ofHours(24);
 
-        assertThat(Waitlist.decide(shift("PUBLISHED", 2, 1), deadline, BEFORE)).isEqualTo(Waitlist.Decision.MOVE_UP);
-        assertThat(Waitlist.decide(shift("PUBLISHED", 2, 1), deadline, START.minus(deadline).minusSeconds(1)))
+        assertThat(Waitlist.decide(shift(PUBLISHED, 2, 1), deadline, BEFORE)).isEqualTo(Waitlist.Decision.MOVE_UP);
+        assertThat(Waitlist.decide(shift(PUBLISHED, 2, 1), deadline, START.minus(deadline).minusSeconds(1)))
                 .isEqualTo(Waitlist.Decision.MOVE_UP);
     }
 
@@ -136,12 +139,12 @@ class WaitlistTests {
     void fromTheDeadlineAFreeSpotIsOfferedToEveryoneWaiting() {
         var deadline = Duration.ofHours(24);
 
-        assertThat(Waitlist.decide(shift("PUBLISHED", 2, 1), deadline, START.minus(deadline)))
+        assertThat(Waitlist.decide(shift(PUBLISHED, 2, 1), deadline, START.minus(deadline)))
                 .isEqualTo(Waitlist.Decision.OFFER);
-        assertThat(Waitlist.decide(shift("PUBLISHED", 2, 1), deadline, START.minusSeconds(1)))
+        assertThat(Waitlist.decide(shift(PUBLISHED, 2, 1), deadline, START.minusSeconds(1)))
                 .isEqualTo(Waitlist.Decision.OFFER);
         // Without a deadline, workers move up until the start.
-        assertThat(Waitlist.decide(shift("PUBLISHED", 2, 1), Duration.ZERO, START.minusSeconds(1)))
+        assertThat(Waitlist.decide(shift(PUBLISHED, 2, 1), Duration.ZERO, START.minusSeconds(1)))
                 .isEqualTo(Waitlist.Decision.MOVE_UP);
     }
 
@@ -149,17 +152,17 @@ class WaitlistTests {
     void nobodyMovesUpWithoutAFreeSpotOrOnceTheShiftStartedOrIsOver() {
         var deadline = Duration.ofHours(24);
 
-        assertThat(Waitlist.decide(shift("PUBLISHED", 2, 2), deadline, BEFORE)).isEqualTo(Waitlist.Decision.NONE);
-        assertThat(Waitlist.decide(shift("PUBLISHED", 2, 1), deadline, START)).isEqualTo(Waitlist.Decision.NONE);
-        assertThat(Waitlist.decide(shift("CANCELLED", 2, 0), deadline, BEFORE)).isEqualTo(Waitlist.Decision.NONE);
-        assertThat(Waitlist.decide(shift("COMPLETED", 2, 1), deadline, BEFORE)).isEqualTo(Waitlist.Decision.NONE);
+        assertThat(Waitlist.decide(shift(PUBLISHED, 2, 2), deadline, BEFORE)).isEqualTo(Waitlist.Decision.NONE);
+        assertThat(Waitlist.decide(shift(PUBLISHED, 2, 1), deadline, START)).isEqualTo(Waitlist.Decision.NONE);
+        assertThat(Waitlist.decide(shift(CANCELLED, 2, 0), deadline, BEFORE)).isEqualTo(Waitlist.Decision.NONE);
+        assertThat(Waitlist.decide(shift(COMPLETED, 2, 1), deadline, BEFORE)).isEqualTo(Waitlist.Decision.NONE);
     }
 
     private static Assignment waiting() {
-        return Assignment.join(shift("PUBLISHED", 1, 1), WORKER, true, BEFORE);
+        return Assignment.join(shift(PUBLISHED, 1, 1), WORKER, true, BEFORE);
     }
 
-    static ShiftDetails shift(String status, int slots, int takenSlots) {
+    static ShiftDetails shift(ShiftDetails.Status status, int slots, int takenSlots) {
         return new ShiftDetails(
                 UUID.randomUUID(), "Lagerunterstützung", null, status,
                 new ShiftDetails.Client(UUID.randomUUID(), "Nordlicht Logistik"),

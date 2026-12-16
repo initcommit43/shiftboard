@@ -109,7 +109,7 @@ class ClientPortalController {
             boolean endIsEstimate, int slots, int confirmedCount) {
 
         static ClientShift of(ShiftDetails shift, int confirmedCount) {
-            return new ClientShift(shift.id(), shift.title(), shift.status(), shift.location(), shift.startsAt(),
+            return new ClientShift(shift.id(), shift.title(), shift.status().name(), shift.location(), shift.startsAt(),
                     shift.endsAt(), shift.endIsEstimate(), shift.slots(), confirmedCount);
         }
     }

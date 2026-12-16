@@ -315,7 +315,7 @@ class WorkerShiftService {
                 shift.id(),
                 shift.title(),
                 shift.description(),
-                shift.status(),
+                shift.status().name(),
                 new ClientSummary(shift.client().id(), shift.client().name()),
                 shift.location(),
                 shift.startsAt(),

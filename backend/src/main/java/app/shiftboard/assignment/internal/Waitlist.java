@@ -27,8 +27,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Component
 class Waitlist {
 
-    private static final String PUBLISHED = "PUBLISHED";
-
     private final AssignmentRepository assignments;
 
     private final Shifts shifts;
@@ -55,8 +53,7 @@ class Waitlist {
     }
 
     static Decision decide(ShiftDetails shift, Duration cancellationDeadline, Instant now) {
-        if (!PUBLISHED.equals(shift.status()) || !now.isBefore(shift.startsAt())
-                || shift.takenSlots() >= shift.slots()) {
+        if (!shift.offeredAt(now) || shift.full()) {
             return Decision.NONE;
         }
         return now.isBefore(shift.startsAt().minus(cancellationDeadline)) ? Decision.MOVE_UP : Decision.OFFER;
@@ -94,7 +91,7 @@ class Waitlist {
         // claim of one of them on another shift waits until this move up is done, and the other
         // way round.
         assignments.lockBookings(line.stream().map(Assignment::getWorkerId).toList());
-        var free = shift.slots() - shift.takenSlots();
+        var free = shift.freeSlots();
         for (var entry : line) {
             if (free == 0) {
                 return;
