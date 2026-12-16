@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import app.shiftboard.agency.QualificationSummary;
 import app.shiftboard.client.LocationDetails;
+import app.shiftboard.identity.Caller;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -91,7 +92,7 @@ class WorkerShiftController {
     }
 
     private static UUID accountId(Jwt accessToken) {
-        return UUID.fromString(accessToken.getSubject());
+        return Caller.accountId(accessToken);
     }
 
     record ClientSummary(UUID id, String name) {

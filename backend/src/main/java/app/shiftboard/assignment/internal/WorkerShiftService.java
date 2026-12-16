@@ -38,8 +38,6 @@ class WorkerShiftService {
 
     private static final Sort EARLIEST_START_FIRST = Sort.by("startsAt", "id");
 
-    private static final String ACTIVE = "ACTIVE";
-
     private final AssignmentRepository assignments;
 
     private final Bookings bookings;
@@ -66,7 +64,7 @@ class WorkerShiftService {
     /** The published shifts that have not started yet. */
     @Transactional(readOnly = true)
     WorkerShiftPage listOpen(UUID accountId, int page, int size) {
-        var workerId = activeWorker(accountId);
+        var workerId = workerProfiles.activeWorker(accountId);
         var result = shifts.listOpen(page, size);
         var own = assignments
                 .findByWorkerIdAndShiftIdIn(workerId, result.getContent().stream().map(ShiftDetails::id).toList())
@@ -83,7 +81,7 @@ class WorkerShiftService {
 
     @Transactional(readOnly = true)
     WorkerShiftResponse get(UUID accountId, UUID shiftId) {
-        var workerId = activeWorker(accountId);
+        var workerId = workerProfiles.activeWorker(accountId);
         var shift = shifts.find(shiftId).orElseThrow(WorkerShiftService::shiftNotFound);
         var own = assignments.findByShiftIdAndWorkerId(shiftId, workerId);
         return response(shift, own.orElse(null), positions(own.stream().toList()), terms());
@@ -95,7 +93,7 @@ class WorkerShiftService {
      */
     @Transactional(readOnly = true)
     WorkerShiftPage listClaimed(UUID accountId, boolean includeWaitlist, int page, int size) {
-        var workerId = activeWorker(accountId);
+        var workerId = workerProfiles.activeWorker(accountId);
         var pageable = PageRequest.of(page, size, EARLIEST_START_FIRST);
         var result = includeWaitlist
                 ? assignments.findByWorkerId(workerId, pageable)
@@ -113,7 +111,7 @@ class WorkerShiftService {
 
     /** Claims a spot; the shift is read again afterwards with the slot counted. */
     WorkerShiftResponse claim(UUID accountId, UUID shiftId) {
-        bookings.claim(shiftId, activeWorker(accountId));
+        bookings.claim(shiftId, workerProfiles.activeWorker(accountId));
         return get(accountId, shiftId);
     }
 
@@ -122,19 +120,19 @@ class WorkerShiftService {
      * on the waitlist moves up into the spot.
      */
     WorkerShiftResponse cancel(UUID accountId, UUID shiftId) {
-        bookings.dropOut(shiftId, activeWorker(accountId));
+        bookings.dropOut(shiftId, workerProfiles.activeWorker(accountId));
         return get(accountId, shiftId);
     }
 
     /** Puts the worker at the back of the waitlist of a full shift (ADR 0029). */
     WorkerShiftResponse joinWaitlist(UUID accountId, UUID shiftId) {
-        bookings.joinWaitlist(shiftId, activeWorker(accountId));
+        bookings.joinWaitlist(shiftId, workerProfiles.activeWorker(accountId));
         return get(accountId, shiftId);
     }
 
     /** Takes the worker off the waitlist without a trace; they can join again at the back. */
     WorkerShiftResponse leaveWaitlist(UUID accountId, UUID shiftId) {
-        var workerId = activeWorker(accountId);
+        var workerId = workerProfiles.activeWorker(accountId);
         transactions.executeWithoutResult(_ -> {
             if (shifts.find(shiftId).isEmpty()) {
                 throw shiftNotFound();
@@ -161,7 +159,7 @@ class WorkerShiftService {
 
     /** Applies a change of check-in or check-out to the worker's locked assignment. */
     private WorkerShiftResponse changeOwn(UUID accountId, UUID shiftId, Consumer<Assignment> change) {
-        var workerId = activeWorker(accountId);
+        var workerId = workerProfiles.activeWorker(accountId);
         if (!agencies.features().checkIn()) {
             throw new ApiException(
                     HttpStatus.CONFLICT, "check_in_disabled", "The agency does not use check-in in the app.");
@@ -214,15 +212,6 @@ class WorkerShiftService {
 
     private static ApiException shiftNotFound() {
         return new ApiException(HttpStatus.NOT_FOUND, "shift_not_found", "The agency has no shift with this id.");
-    }
-
-    private UUID activeWorker(UUID accountId) {
-        return workerProfiles.findByAccountId(accountId)
-                .filter(worker -> ACTIVE.equals(worker.status()))
-                .orElseThrow(() -> new ApiException(
-                        HttpStatus.FORBIDDEN, "worker_not_active",
-                        "Shifts are open to workers the agency has approved."))
-                .id();
     }
 
     /**

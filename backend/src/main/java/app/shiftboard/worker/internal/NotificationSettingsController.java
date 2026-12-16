@@ -1,7 +1,6 @@
 package app.shiftboard.worker.internal;
 
-import java.util.UUID;
-
+import app.shiftboard.identity.Caller;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -28,13 +27,13 @@ class NotificationSettingsController {
 
     @GetMapping
     NotificationSettings get(@AuthenticationPrincipal Jwt accessToken) {
-        return service.get(UUID.fromString(accessToken.getSubject()));
+        return service.get(Caller.accountId(accessToken));
     }
 
     @PutMapping
     NotificationSettings change(
             @AuthenticationPrincipal Jwt accessToken, @Valid @RequestBody NotificationSettingsRequest request) {
-        return service.change(UUID.fromString(accessToken.getSubject()), request.newShiftsPaused());
+        return service.change(Caller.accountId(accessToken), request.newShiftsPaused());
     }
 
     record NotificationSettingsRequest(@NotNull Boolean newShiftsPaused) {

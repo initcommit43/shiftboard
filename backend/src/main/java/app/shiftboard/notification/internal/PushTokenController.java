@@ -1,7 +1,6 @@
 package app.shiftboard.notification.internal;
 
-import java.util.UUID;
-
+import app.shiftboard.identity.Caller;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -33,13 +32,13 @@ class PushTokenController {
     @PostMapping
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void register(@AuthenticationPrincipal Jwt accessToken, @Valid @RequestBody PushTokenRequest request) {
-        push.register(UUID.fromString(accessToken.getSubject()), request.token(), request.platform().name());
+        push.register(Caller.accountId(accessToken), request.token(), request.platform().name());
     }
 
     @DeleteMapping("/{token}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void unregister(@AuthenticationPrincipal Jwt accessToken, @PathVariable String token) {
-        push.unregister(UUID.fromString(accessToken.getSubject()), token);
+        push.unregister(Caller.accountId(accessToken), token);
     }
 
     enum Platform {

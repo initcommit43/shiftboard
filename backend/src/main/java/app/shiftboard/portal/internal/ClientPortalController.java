@@ -8,6 +8,7 @@ import java.util.UUID;
 import app.shiftboard.assignment.Assignments;
 import app.shiftboard.client.Clients;
 import app.shiftboard.client.LocationDetails;
+import app.shiftboard.identity.Caller;
 import app.shiftboard.shift.ShiftDetails;
 import app.shiftboard.shift.Shifts;
 import app.shiftboard.system.ApiException;
@@ -33,8 +34,6 @@ import org.springframework.web.bind.annotation.RestController;
 class ClientPortalController {
 
     // Set on the access tokens of client users (see the identity module).
-    private static final String CLIENT_CLAIM = "client_id";
-
     private static final Comparator<ClientShiftWorker> BY_NAME =
             Comparator.comparing(ClientShiftWorker::lastName).thenComparing(ClientShiftWorker::firstName);
 
@@ -96,7 +95,7 @@ class ClientPortalController {
     }
 
     private static UUID clientId(Jwt accessToken) {
-        return UUID.fromString(accessToken.getClaimAsString(CLIENT_CLAIM));
+        return Caller.clientId(accessToken);
     }
 
     enum ClientShiftPeriod {

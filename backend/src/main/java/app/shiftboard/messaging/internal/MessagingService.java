@@ -106,7 +106,7 @@ class MessagingService {
 
     @Transactional(readOnly = true)
     UnreadCount workerUnread(UUID accountId) {
-        var unread = conversations.findByWorkerId(activeWorker(accountId))
+        var unread = conversations.findByWorkerId(workerProfiles.activeWorker(accountId))
                 .map(conversation -> messages.countByConversationIdAndFromWorkerFalseAndReadAtIsNull(
                         conversation.getId()))
                 .orElse(0L);
@@ -116,7 +116,7 @@ class MessagingService {
     /** The newest messages first; what the agency wrote counts as read from now on. */
     @Transactional
     MessagePage workerMessages(UUID accountId, int page, int size) {
-        var conversation = conversations.findByWorkerId(activeWorker(accountId));
+        var conversation = conversations.findByWorkerId(workerProfiles.activeWorker(accountId));
         if (conversation.isEmpty()) {
             return new MessagePage(List.of(), page, size, 0, 0);
         }
@@ -126,7 +126,7 @@ class MessagingService {
 
     @Transactional
     MessageResponse workerSend(UUID accountId, String body, UUID shiftId) {
-        var workerId = activeWorker(accountId);
+        var workerId = workerProfiles.activeWorker(accountId);
         requireShift(shiftId);
         var now = Instant.now();
         var conversation = conversationOf(workerId, now);
@@ -139,7 +139,7 @@ class MessagingService {
 
     @Transactional(readOnly = true)
     SseEmitter workerStream(UUID accountId, Duration lifetime) {
-        return streams.openForWorker(activeWorker(accountId), lifetime);
+        return streams.openForWorker(workerProfiles.activeWorker(accountId), lifetime);
     }
 
     // --- the agency's side ----------------------------------------------------------------
@@ -360,15 +360,6 @@ class MessagingService {
         if (shiftId != null && shifts.find(shiftId).isEmpty()) {
             throw new InvalidFieldException("shiftId", "not_found");
         }
-    }
-
-    private UUID activeWorker(UUID accountId) {
-        return workerProfiles.findByAccountId(accountId)
-                .filter(worker -> "ACTIVE".equals(worker.status()))
-                .orElseThrow(() -> new ApiException(
-                        HttpStatus.FORBIDDEN, "worker_not_active",
-                        "Messages are open to workers the agency has approved."))
-                .id();
     }
 
     // Shifts and sender names come from their modules in one call each, whatever the number of messages.

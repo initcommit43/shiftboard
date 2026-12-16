@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
+import app.shiftboard.identity.Caller;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -68,7 +69,7 @@ class ShiftAssignmentController {
             @Valid @RequestBody HoursRequest request) {
         return service.approveHours(
                 shiftId, assignmentId, request.startedAt(), request.endedAt(), request.breakMinutes(),
-                UUID.fromString(accessToken.getSubject()));
+                Caller.accountId(accessToken));
     }
 
     @PostMapping("/{assignmentId}/no-show")
