@@ -37,6 +37,10 @@ class _$Shift extends Shift {
   final BuiltList<Qualification> qualifications;
   @override
   final DateTime createdAt;
+  @override
+  final bool editable;
+  @override
+  final bool cancellable;
 
   factory _$Shift([void Function(ShiftBuilder)? updates]) =>
       (ShiftBuilder()..update(updates))._build();
@@ -56,7 +60,9 @@ class _$Shift extends Shift {
       required this.takenSlots,
       required this.waitingCount,
       required this.qualifications,
-      required this.createdAt})
+      required this.createdAt,
+      required this.editable,
+      required this.cancellable})
       : super._();
   @override
   Shift rebuild(void Function(ShiftBuilder) updates) =>
@@ -83,7 +89,9 @@ class _$Shift extends Shift {
         takenSlots == other.takenSlots &&
         waitingCount == other.waitingCount &&
         qualifications == other.qualifications &&
-        createdAt == other.createdAt;
+        createdAt == other.createdAt &&
+        editable == other.editable &&
+        cancellable == other.cancellable;
   }
 
   @override
@@ -104,6 +112,8 @@ class _$Shift extends Shift {
     _$hash = $jc(_$hash, waitingCount.hashCode);
     _$hash = $jc(_$hash, qualifications.hashCode);
     _$hash = $jc(_$hash, createdAt.hashCode);
+    _$hash = $jc(_$hash, editable.hashCode);
+    _$hash = $jc(_$hash, cancellable.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -125,7 +135,9 @@ class _$Shift extends Shift {
           ..add('takenSlots', takenSlots)
           ..add('waitingCount', waitingCount)
           ..add('qualifications', qualifications)
-          ..add('createdAt', createdAt))
+          ..add('createdAt', createdAt)
+          ..add('editable', editable)
+          ..add('cancellable', cancellable))
         .toString();
   }
 }
@@ -197,6 +209,14 @@ class ShiftBuilder implements Builder<Shift, ShiftBuilder> {
   DateTime? get createdAt => _$this._createdAt;
   set createdAt(DateTime? createdAt) => _$this._createdAt = createdAt;
 
+  bool? _editable;
+  bool? get editable => _$this._editable;
+  set editable(bool? editable) => _$this._editable = editable;
+
+  bool? _cancellable;
+  bool? get cancellable => _$this._cancellable;
+  set cancellable(bool? cancellable) => _$this._cancellable = cancellable;
+
   ShiftBuilder() {
     Shift._defaults(this);
   }
@@ -219,6 +239,8 @@ class ShiftBuilder implements Builder<Shift, ShiftBuilder> {
       _waitingCount = $v.waitingCount;
       _qualifications = $v.qualifications.toBuilder();
       _createdAt = $v.createdAt;
+      _editable = $v.editable;
+      _cancellable = $v.cancellable;
       _$v = null;
     }
     return this;
@@ -267,6 +289,10 @@ class ShiftBuilder implements Builder<Shift, ShiftBuilder> {
             qualifications: qualifications.build(),
             createdAt: BuiltValueNullFieldError.checkNotNull(
                 createdAt, r'Shift', 'createdAt'),
+            editable: BuiltValueNullFieldError.checkNotNull(
+                editable, r'Shift', 'editable'),
+            cancellable: BuiltValueNullFieldError.checkNotNull(
+                cancellable, r'Shift', 'cancellable'),
           );
     } catch (_) {
       late String _$failedField;
