@@ -187,6 +187,7 @@ class ShiftAssignmentIntegrationTests extends IntegrationTest {
                 .expectBody()
                 .jsonPath("$.status").isEqualTo("CANCELLED")
                 .jsonPath("$.cancelledBy").isEqualTo("AGENCY")
+                .jsonPath("$.cancelCause").isEqualTo("REMOVED")
                 .jsonPath("$.reason").isEqualTo("Kann laut Rücksprache nicht kommen");
 
         assertThat(takenSlots(shiftId)).isZero();
@@ -198,6 +199,7 @@ class ShiftAssignmentIntegrationTests extends IntegrationTest {
                 .expectBody()
                 .jsonPath("$.content[0].assignment.status").isEqualTo("CANCELLED")
                 .jsonPath("$.content[0].assignment.cancelledBy").isEqualTo("AGENCY")
+                .jsonPath("$.content[0].assignment.cancelCause").isEqualTo("REMOVED")
                 .jsonPath("$.content[0].assignment.reason").doesNotExist();
         expectProblem(remove(shiftId, assignmentId, Map.of("reason", "Nochmal")), 409, "assignment_not_active");
     }
@@ -218,13 +220,16 @@ class ShiftAssignmentIntegrationTests extends IntegrationTest {
                 .expectStatus().isOk()
                 .expectBody()
                 .jsonPath("$.status").isEqualTo("CANCELLED")
-                .jsonPath("$.takenSlots").isEqualTo(0);
+                .jsonPath("$.takenSlots").isEqualTo(0)
+                .jsonPath("$.editable").isEqualTo(false)
+                .jsonPath("$.cancellable").isEqualTo(false);
 
         get(assignments(shiftId), dispatcher)
                 .expectStatus().isOk()
                 .expectBody()
                 .jsonPath("$.content[*].status").isEqualTo(List.of("CANCELLED", "CANCELLED", "REJECTED"))
                 .jsonPath("$.content[0].cancelledBy").isEqualTo("AGENCY")
+                .jsonPath("$.content[0].cancelCause").isEqualTo("SHIFT_CANCELLED")
                 .jsonPath("$.content[0].reason").doesNotExist();
         assertThat(events.all()).contains(
                 new AssignmentCancelled(
@@ -236,7 +241,8 @@ class ShiftAssignmentIntegrationTests extends IntegrationTest {
                 .expectBody()
                 .jsonPath("$.status").isEqualTo("CANCELLED")
                 .jsonPath("$.assignment.status").isEqualTo("CANCELLED")
-                .jsonPath("$.assignment.cancelledBy").isEqualTo("AGENCY");
+                .jsonPath("$.assignment.cancelledBy").isEqualTo("AGENCY")
+                .jsonPath("$.assignment.cancelCause").isEqualTo("SHIFT_CANCELLED");
         // The workers' time is free again.
         claim(publish(IN_THREE_DAYS, 5), lena);
     }

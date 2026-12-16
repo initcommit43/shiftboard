@@ -131,7 +131,9 @@ class ShiftController {
             int takenSlots,
             int waitingCount,
             List<QualificationSummary> qualifications,
-            Instant createdAt) {
+            Instant createdAt,
+            boolean editable,
+            boolean cancellable) {
     }
 
     record ShiftPage(List<ShiftResponse> content, int page, int size, long totalElements, int totalPages) {

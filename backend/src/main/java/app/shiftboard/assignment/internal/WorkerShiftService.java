@@ -244,6 +244,7 @@ class WorkerShiftService {
                                 assignment.getClaimedAt(),
                                 assignment.cancellableUntilIfHolding(terms.deadline()).orElse(null),
                                 assignment.getCancelledBy(),
+                                assignment.getCancelCause(),
                                 terms.checkIn() && assignment.worked() ? assignment.checkInFrom() : null,
                                 assignment.getCheckedInAt(),
                                 assignment.getCheckedOutAt(),

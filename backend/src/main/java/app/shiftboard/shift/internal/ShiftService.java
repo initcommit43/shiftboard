@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import app.shiftboard.agency.Agencies;
@@ -305,8 +306,9 @@ class ShiftService implements Shifts {
 
     // How many wait for each shift comes from the assignment module in one call, whatever the number of shifts.
     private List<ShiftResponse> responses(List<Shift> page) {
-        var createdAt = page.stream().collect(Collectors.toMap(Shift::getId, Shift::getCreatedAt));
+        var byId = page.stream().collect(Collectors.toMap(Shift::getId, Function.identity()));
         var waiting = waitlists.waitingCounts(page.stream().map(Shift::getId).toList());
+        var now = Instant.now();
         return details(page).stream()
                 .map(shift -> new ShiftResponse(
                         shift.id(),
@@ -323,7 +325,9 @@ class ShiftService implements Shifts {
                         shift.takenSlots(),
                         waiting.getOrDefault(shift.id(), 0),
                         shift.qualifications(),
-                        createdAt.get(shift.id())))
+                        byId.get(shift.id()).getCreatedAt(),
+                        byId.get(shift.id()).editableAt(now),
+                        byId.get(shift.id()).cancellableAt(now)))
                 .toList();
     }
 

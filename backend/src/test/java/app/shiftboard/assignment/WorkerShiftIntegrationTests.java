@@ -345,6 +345,7 @@ class WorkerShiftIntegrationTests extends IntegrationTest {
         assertThat(cancelled.get("takenSlots")).isEqualTo(0);
         assertThat(assignment.get("status")).isEqualTo("CANCELLED");
         assertThat(assignment.get("cancelledBy")).isEqualTo("WORKER");
+        assertThat(assignment.get("cancelCause")).isEqualTo("WORKER");
         assertThat(assignment.containsKey("cancellableUntil")).isFalse();
         var assignmentId = UUID.fromString((String) assignment.get("id"));
         assertThat(events.all()).contains(new AssignmentCancelled(

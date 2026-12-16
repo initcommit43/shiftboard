@@ -142,6 +142,7 @@ class ShiftAssignmentService {
                             assignment.getClaimedAt(),
                             assignment.getDecidedAt(),
                             assignment.getCancelledBy(),
+                            assignment.getCancelCause(),
                             assignment.getReason(),
                             assignment.getCheckedInAt(),
                             assignment.getCheckedOutAt(),

@@ -109,6 +109,7 @@ class ShiftAssignmentController {
             Instant claimedAt,
             @JsonInclude(JsonInclude.Include.NON_NULL) Instant decidedAt,
             @JsonInclude(JsonInclude.Include.NON_NULL) CancelledBy cancelledBy,
+            @JsonInclude(JsonInclude.Include.NON_NULL) CancelCause cancelCause,
             @JsonInclude(JsonInclude.Include.NON_NULL) String reason,
             @JsonInclude(JsonInclude.Include.NON_NULL) Instant checkedInAt,
             @JsonInclude(JsonInclude.Include.NON_NULL) Instant checkedOutAt,
