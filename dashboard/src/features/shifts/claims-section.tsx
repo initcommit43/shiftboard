@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { known } from '@/api/enums'
 import {
   AssignmentStatus,
-  CancelledBy,
+  CancelCause,
   type Shift,
   type ShiftAssignment,
 } from '@/api/generated'
@@ -216,6 +216,12 @@ function PendingRow({ shiftId, assignment }: { shiftId: string; assignment: Shif
   )
 }
 
+const CANCEL_CAUSE_LABEL = {
+  [CancelCause.WORKER]: 'shiftDetail.claims.status.cancelledByWorker',
+  [CancelCause.REMOVED]: 'shiftDetail.claims.status.removed',
+  [CancelCause.SHIFT_CANCELLED]: 'shiftDetail.claims.status.cancelledWithShift',
+} as const
+
 /** The badge of a claim; a status newer than the dashboard shows as unknown. */
 function statusBadge(t: TFunction, assignment: ShiftAssignment) {
   const status = known(AssignmentStatus, assignment.status)
@@ -223,15 +229,11 @@ function statusBadge(t: TFunction, assignment: ShiftAssignment) {
     return { variant: 'tag' as const, label: t('unknownValue') }
   }
   if (status === AssignmentStatus.CANCELLED) {
+    // A cause newer than the dashboard reads as a plain cancellation.
+    const cause = known(CancelCause, assignment.cancelCause)
     return {
       variant: ASSIGNMENT_VARIANT[status],
-      label: t(
-        assignment.cancelledBy === CancelledBy.WORKER
-          ? 'shiftDetail.claims.status.cancelledByWorker'
-          : assignment.reason
-            ? 'shiftDetail.claims.status.removed'
-            : 'shiftDetail.claims.status.cancelledWithShift',
-      ),
+      label: t(cause ? CANCEL_CAUSE_LABEL[cause] : 'shiftDetail.claims.status.CANCELLED'),
     }
   }
   return { variant: ASSIGNMENT_VARIANT[status], label: t(`shiftDetail.claims.status.${status}`) }

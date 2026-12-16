@@ -212,6 +212,24 @@ class ShiftTests {
     }
 
     @Test
+    void aShiftSaysWhetherItCanBeEditedOrCancelled() {
+        var end = START.plus(Duration.ofHours(8));
+        var draft = shift(end, "16.50", 2, Set.of());
+        var published = shift(end, "16.50", 2, Set.of());
+        published.publish();
+
+        assertThat(draft.editableAt(end.plusSeconds(1))).isTrue();
+        assertThat(published.editableAt(START.minusSeconds(1))).isTrue();
+        assertThat(published.editableAt(START)).isFalse();
+        assertThat(published.cancellableAt(START)).isTrue();
+        assertThat(published.cancellableAt(end)).isFalse();
+
+        published.cancel(START);
+        assertThat(published.editableAt(START.minus(Duration.ofDays(1)))).isFalse();
+        assertThat(published.cancellableAt(START.minus(Duration.ofDays(1)))).isFalse();
+    }
+
+    @Test
     void spotsCannotDropBelowTheSpotsTaken() {
         var end = START.plus(Duration.ofHours(8));
         var shift = shift(end, "16.50", 3, Set.of());

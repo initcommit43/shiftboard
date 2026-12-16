@@ -34,6 +34,7 @@ lib/src/model/assignment_status.dart
 lib/src/model/assignment_summary.dart
 lib/src/model/broadcast_request.dart
 lib/src/model/broadcast_result.dart
+lib/src/model/cancel_cause.dart
 lib/src/model/cancelled_by.dart
 lib/src/model/client.dart
 lib/src/model/client_page.dart

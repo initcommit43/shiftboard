@@ -3,6 +3,7 @@ package app.shiftboard.staffrequest.internal;
 import java.time.Instant;
 import java.util.UUID;
 
+import app.shiftboard.identity.Caller;
 import app.shiftboard.staffrequest.internal.StaffRequestService.NewStaffRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -31,8 +32,6 @@ import org.springframework.web.bind.annotation.RestController;
 class ClientStaffRequestController {
 
     // Set on the access tokens of client users (see the identity module).
-    private static final String CLIENT_CLAIM = "client_id";
-
     private final StaffRequestService service;
 
     ClientStaffRequestController(StaffRequestService service) {
@@ -51,7 +50,7 @@ class ClientStaffRequestController {
     @ResponseStatus(HttpStatus.CREATED)
     StaffRequestResponse create(
             @AuthenticationPrincipal Jwt accessToken, @Valid @RequestBody StaffRequestRequest request) {
-        return service.create(clientId(accessToken), UUID.fromString(accessToken.getSubject()), new NewStaffRequest(
+        return service.create(clientId(accessToken), Caller.accountId(accessToken), new NewStaffRequest(
                 request.locationId(), request.role(), request.startsAt(), request.endsAt(),
                 request.endIsEstimate(), request.workerCount(), request.notes()));
     }
@@ -62,7 +61,7 @@ class ClientStaffRequestController {
     }
 
     private static UUID clientId(Jwt accessToken) {
-        return UUID.fromString(accessToken.getClaimAsString(CLIENT_CLAIM));
+        return Caller.clientId(accessToken);
     }
 
     record StaffRequestRequest(

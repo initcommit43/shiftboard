@@ -3378,6 +3378,8 @@ components:
         - waitingCount
         - qualifications
         - createdAt
+        - editable
+        - cancellable
       properties:
         id:
           type: string
@@ -3425,6 +3427,16 @@ components:
         createdAt:
           type: string
           format: date-time
+        editable:
+          type: boolean
+          description: |
+            Whether the shift can be changed at the time of the response: a
+            draft any time, a published shift until it starts (ADR 0026).
+        cancellable:
+          type: boolean
+          description: |
+            Whether the shift can be called off at the time of the response: a
+            draft or published shift until it ends.
 
     ShiftPage:
       type: object
@@ -3605,6 +3617,15 @@ components:
         when the agency removed them or called off the shift.
       enum: [WORKER, AGENCY]
 
+    CancelCause:
+      type: string
+      description: |
+        Why an assignment was cancelled: `WORKER` when they dropped out,
+        `REMOVED` when the agency took them off the shift, `SHIFT_CANCELLED`
+        when the agency called off the whole shift. Clients show an unknown
+        value as a plain cancellation (ADR 0030).
+      enum: [WORKER, REMOVED, SHIFT_CANCELLED]
+
     AssignmentSummary:
       type: object
       description: A worker's claim on a shift.
@@ -3627,6 +3648,9 @@ components:
         cancelledBy:
           description: Present when the status is `CANCELLED`.
           $ref: "#/components/schemas/CancelledBy"
+        cancelCause:
+          description: Present when the status is `CANCELLED`.
+          $ref: "#/components/schemas/CancelCause"
         checkInFrom:
           type: string
           format: date-time
@@ -3685,6 +3709,9 @@ components:
         cancelledBy:
           description: Present when the status is `CANCELLED`.
           $ref: "#/components/schemas/CancelledBy"
+        cancelCause:
+          description: Present when the status is `CANCELLED`.
+          $ref: "#/components/schemas/CancelCause"
         reason:
           type: string
           description: Why the agency removed the worker. Present only for a removal.

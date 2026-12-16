@@ -20,6 +20,13 @@ import {
     CancelledByToJSON,
     CancelledByToJSONTyped,
 } from './CancelledBy';
+import type { CancelCause } from './CancelCause';
+import {
+    CancelCauseFromJSON,
+    CancelCauseFromJSONTyped,
+    CancelCauseToJSON,
+    CancelCauseToJSONTyped,
+} from './CancelCause';
 import type { AssignmentStatus } from './AssignmentStatus';
 import {
     AssignmentStatusFromJSON,
@@ -56,6 +63,10 @@ export interface AssignmentSummary {
      * Present when the status is `CANCELLED`.
      */
     cancelledBy?: CancelledBy;
+    /**
+     * Present when the status is `CANCELLED`.
+     */
+    cancelCause?: CancelCause;
     /**
      * From when the worker can check in; possible until the shift's end.
      * Present when the agency uses check-in and the assignment is
@@ -105,6 +116,7 @@ export function AssignmentSummaryFromJSONTyped(json: any, ignoreDiscriminator: b
         'claimedAt': (json['claimedAt'] == null ? json['claimedAt'] : parseDateTime(json['claimedAt'])),
         'cancellableUntil': json['cancellableUntil'] == null ? undefined : (parseDateTime(json['cancellableUntil'])),
         'cancelledBy': json['cancelledBy'] == null ? undefined : CancelledByFromJSON(json['cancelledBy']),
+        'cancelCause': json['cancelCause'] == null ? undefined : CancelCauseFromJSON(json['cancelCause']),
         'checkInFrom': json['checkInFrom'] == null ? undefined : (parseDateTime(json['checkInFrom'])),
         'checkedInAt': json['checkedInAt'] == null ? undefined : (parseDateTime(json['checkedInAt'])),
         'checkedOutAt': json['checkedOutAt'] == null ? undefined : (parseDateTime(json['checkedOutAt'])),
@@ -128,6 +140,7 @@ export function AssignmentSummaryToJSONTyped(value?: AssignmentSummary | null, i
         'claimedAt': value['claimedAt'] == null ? value['claimedAt'] : serializeDateTime(value['claimedAt']),
         'cancellableUntil': value['cancellableUntil'] == null ? value['cancellableUntil'] : serializeDateTime(value['cancellableUntil']),
         'cancelledBy': CancelledByToJSON(value['cancelledBy']),
+        'cancelCause': CancelCauseToJSON(value['cancelCause']),
         'checkInFrom': value['checkInFrom'] == null ? value['checkInFrom'] : serializeDateTime(value['checkInFrom']),
         'checkedInAt': value['checkedInAt'] == null ? value['checkedInAt'] : serializeDateTime(value['checkedInAt']),
         'checkedOutAt': value['checkedOutAt'] == null ? value['checkedOutAt'] : serializeDateTime(value['checkedOutAt']),

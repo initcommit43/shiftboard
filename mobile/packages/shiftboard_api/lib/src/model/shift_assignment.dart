@@ -7,6 +7,7 @@ import 'package:shiftboard_api/src/model/cancelled_by.dart';
 import 'package:shiftboard_api/src/model/assignment_status.dart';
 import 'package:shiftboard_api/src/model/assigned_worker.dart';
 import 'package:shiftboard_api/src/model/worked_hours.dart';
+import 'package:shiftboard_api/src/model/cancel_cause.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
@@ -21,6 +22,7 @@ part 'shift_assignment.g.dart';
 /// * [claimedAt]
 /// * [decidedAt] - When the claim was last decided on, cancelled or completed. Absent while pending.
 /// * [cancelledBy] - Present when the status is `CANCELLED`.
+/// * [cancelCause] - Present when the status is `CANCELLED`.
 /// * [reason] - Why the agency removed the worker. Present only for a removal.
 /// * [checkedInAt] - When the worker checked in in the app.
 /// * [checkedOutAt] - When the worker checked out in the app.
@@ -49,6 +51,11 @@ abstract class ShiftAssignment
   @BuiltValueField(wireName: r'cancelledBy')
   CancelledBy? get cancelledBy;
   // enum cancelledByEnum {  WORKER,  AGENCY,  };
+
+  /// Present when the status is `CANCELLED`.
+  @BuiltValueField(wireName: r'cancelCause')
+  CancelCause? get cancelCause;
+  // enum cancelCauseEnum {  WORKER,  REMOVED,  SHIFT_CANCELLED,  };
 
   /// Why the agency removed the worker. Present only for a removal.
   @BuiltValueField(wireName: r'reason')
@@ -124,6 +131,13 @@ class _$ShiftAssignmentSerializer
       yield serializers.serialize(
         object.cancelledBy,
         specifiedType: const FullType(CancelledBy),
+      );
+    }
+    if (object.cancelCause != null) {
+      yield r'cancelCause';
+      yield serializers.serialize(
+        object.cancelCause,
+        specifiedType: const FullType(CancelCause),
       );
     }
     if (object.reason != null) {
@@ -222,6 +236,14 @@ class _$ShiftAssignmentSerializer
           ) as CancelledBy?;
           if (valueDes == null) continue;
           result.cancelledBy = valueDes;
+          break;
+        case r'cancelCause':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(CancelCause),
+          ) as CancelCause?;
+          if (valueDes == null) continue;
+          result.cancelCause = valueDes;
           break;
         case r'reason':
           final valueDes = serializers.deserialize(

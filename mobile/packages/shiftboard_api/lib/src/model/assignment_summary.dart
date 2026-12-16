@@ -5,6 +5,7 @@
 // ignore_for_file: unused_element
 import 'package:shiftboard_api/src/model/cancelled_by.dart';
 import 'package:shiftboard_api/src/model/assignment_status.dart';
+import 'package:shiftboard_api/src/model/cancel_cause.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
@@ -18,6 +19,7 @@ part 'assignment_summary.g.dart';
 /// * [claimedAt]
 /// * [cancellableUntil] - Until when the worker can drop out in the app. Present while the assignment is pending or confirmed; may already be in the past.
 /// * [cancelledBy] - Present when the status is `CANCELLED`.
+/// * [cancelCause] - Present when the status is `CANCELLED`.
 /// * [checkInFrom] - From when the worker can check in; possible until the shift's end. Present when the agency uses check-in and the assignment is confirmed or completed; clients show check-in and check-out only then.
 /// * [checkedInAt] - When the worker checked in.
 /// * [checkedOutAt] - When the worker checked out.
@@ -43,6 +45,11 @@ abstract class AssignmentSummary
   @BuiltValueField(wireName: r'cancelledBy')
   CancelledBy? get cancelledBy;
   // enum cancelledByEnum {  WORKER,  AGENCY,  };
+
+  /// Present when the status is `CANCELLED`.
+  @BuiltValueField(wireName: r'cancelCause')
+  CancelCause? get cancelCause;
+  // enum cancelCauseEnum {  WORKER,  REMOVED,  SHIFT_CANCELLED,  };
 
   /// From when the worker can check in; possible until the shift's end. Present when the agency uses check-in and the assignment is confirmed or completed; clients show check-in and check-out only then.
   @BuiltValueField(wireName: r'checkInFrom')
@@ -113,6 +120,13 @@ class _$AssignmentSummarySerializer
       yield serializers.serialize(
         object.cancelledBy,
         specifiedType: const FullType(CancelledBy),
+      );
+    }
+    if (object.cancelCause != null) {
+      yield r'cancelCause';
+      yield serializers.serialize(
+        object.cancelCause,
+        specifiedType: const FullType(CancelCause),
       );
     }
     if (object.checkInFrom != null) {
@@ -204,6 +218,14 @@ class _$AssignmentSummarySerializer
           ) as CancelledBy?;
           if (valueDes == null) continue;
           result.cancelledBy = valueDes;
+          break;
+        case r'cancelCause':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(CancelCause),
+          ) as CancelCause?;
+          if (valueDes == null) continue;
+          result.cancelCause = valueDes;
           break;
         case r'checkInFrom':
           final valueDes = serializers.deserialize(

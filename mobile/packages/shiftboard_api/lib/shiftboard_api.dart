@@ -36,6 +36,7 @@ export 'package:shiftboard_api/src/model/assignment_status.dart';
 export 'package:shiftboard_api/src/model/assignment_summary.dart';
 export 'package:shiftboard_api/src/model/broadcast_request.dart';
 export 'package:shiftboard_api/src/model/broadcast_result.dart';
+export 'package:shiftboard_api/src/model/cancel_cause.dart';
 export 'package:shiftboard_api/src/model/cancelled_by.dart';
 export 'package:shiftboard_api/src/model/client.dart';
 export 'package:shiftboard_api/src/model/client_page.dart';

@@ -34,6 +34,13 @@ import {
     CancelledByToJSON,
     CancelledByToJSONTyped,
 } from './CancelledBy';
+import type { CancelCause } from './CancelCause';
+import {
+    CancelCauseFromJSON,
+    CancelCauseFromJSONTyped,
+    CancelCauseToJSON,
+    CancelCauseToJSONTyped,
+} from './CancelCause';
 import type { AssignmentStatus } from './AssignmentStatus';
 import {
     AssignmentStatusFromJSON,
@@ -72,6 +79,10 @@ export interface ShiftAssignment {
      * Present when the status is `CANCELLED`.
      */
     cancelledBy?: CancelledBy;
+    /**
+     * Present when the status is `CANCELLED`.
+     */
+    cancelCause?: CancelCause;
     /**
      * Why the agency removed the worker. Present only for a removal.
      */
@@ -119,6 +130,7 @@ export function ShiftAssignmentFromJSONTyped(json: any, ignoreDiscriminator: boo
         'claimedAt': (json['claimedAt'] == null ? json['claimedAt'] : parseDateTime(json['claimedAt'])),
         'decidedAt': json['decidedAt'] == null ? undefined : (parseDateTime(json['decidedAt'])),
         'cancelledBy': json['cancelledBy'] == null ? undefined : CancelledByFromJSON(json['cancelledBy']),
+        'cancelCause': json['cancelCause'] == null ? undefined : CancelCauseFromJSON(json['cancelCause']),
         'reason': json['reason'] == null ? undefined : json['reason'],
         'checkedInAt': json['checkedInAt'] == null ? undefined : (parseDateTime(json['checkedInAt'])),
         'checkedOutAt': json['checkedOutAt'] == null ? undefined : (parseDateTime(json['checkedOutAt'])),
@@ -143,6 +155,7 @@ export function ShiftAssignmentToJSONTyped(value?: ShiftAssignment | null, ignor
         'claimedAt': value['claimedAt'] == null ? value['claimedAt'] : serializeDateTime(value['claimedAt']),
         'decidedAt': value['decidedAt'] == null ? value['decidedAt'] : serializeDateTime(value['decidedAt']),
         'cancelledBy': CancelledByToJSON(value['cancelledBy']),
+        'cancelCause': CancelCauseToJSON(value['cancelCause']),
         'reason': value['reason'],
         'checkedInAt': value['checkedInAt'] == null ? value['checkedInAt'] : serializeDateTime(value['checkedInAt']),
         'checkedOutAt': value['checkedOutAt'] == null ? value['checkedOutAt'] : serializeDateTime(value['checkedOutAt']),

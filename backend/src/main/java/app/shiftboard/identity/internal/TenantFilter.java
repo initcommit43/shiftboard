@@ -1,9 +1,9 @@
 package app.shiftboard.identity.internal;
 
 import java.io.IOException;
-import java.util.UUID;
 
 import app.shiftboard.agency.TenantContext;
+import app.shiftboard.identity.Caller;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -21,7 +21,7 @@ class TenantFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
         if (SecurityContextHolder.getContext().getAuthentication() instanceof JwtAuthenticationToken authentication) {
-            var agencyId = UUID.fromString(authentication.getToken().getClaimAsString(SessionService.AGENCY_CLAIM));
+            var agencyId = Caller.agencyId(authentication.getToken());
             try (var _ = TenantContext.bind(agencyId)) {
                 chain.doFilter(request, response);
             }

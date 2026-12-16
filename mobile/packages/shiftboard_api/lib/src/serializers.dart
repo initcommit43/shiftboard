@@ -22,6 +22,7 @@ import 'package:shiftboard_api/src/model/assignment_status.dart';
 import 'package:shiftboard_api/src/model/assignment_summary.dart';
 import 'package:shiftboard_api/src/model/broadcast_request.dart';
 import 'package:shiftboard_api/src/model/broadcast_result.dart';
+import 'package:shiftboard_api/src/model/cancel_cause.dart';
 import 'package:shiftboard_api/src/model/cancelled_by.dart';
 import 'package:shiftboard_api/src/model/client.dart';
 import 'package:shiftboard_api/src/model/client_page.dart';
@@ -111,6 +112,7 @@ part 'serializers.g.dart';
   AssignmentSummary,
   BroadcastRequest,
   BroadcastResult,
+  CancelCause,
   CancelledBy,
   Client,
   ClientPage,

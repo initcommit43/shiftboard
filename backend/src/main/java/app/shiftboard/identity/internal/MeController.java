@@ -5,6 +5,7 @@ import java.util.UUID;
 import app.shiftboard.agency.Agencies;
 import app.shiftboard.client.Clients;
 import app.shiftboard.agency.AgencySummary;
+import app.shiftboard.identity.Caller;
 import app.shiftboard.identity.Role;
 import app.shiftboard.identity.WorkerProfile;
 import app.shiftboard.identity.WorkerProfileProvider;
@@ -32,7 +33,7 @@ class MeController {
 
     @GetMapping("/me")
     CurrentUser me(@AuthenticationPrincipal Jwt accessToken) {
-        var account = accounts.findById(UUID.fromString(accessToken.getSubject())).orElseThrow();
+        var account = accounts.findById(Caller.accountId(accessToken)).orElseThrow();
         var worker = account.getRole() == Role.WORKER
                 ? workerProfiles.findByAccountId(account.getId()).orElseThrow()
                 : null;

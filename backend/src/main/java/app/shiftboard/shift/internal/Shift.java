@@ -117,8 +117,7 @@ class Shift {
     Set<Change> update(
             UUID clientId, UUID locationId, String title, String description, Instant startsAt, Instant endsAt,
             boolean endIsEstimate, BigDecimal hourlyRate, int slots, Set<UUID> qualificationIds, Instant now) {
-        var editable = status == ShiftStatus.DRAFT || (status == ShiftStatus.PUBLISHED && now.isBefore(this.startsAt));
-        if (!editable) {
+        if (!editableAt(now)) {
             throw new ShiftNotEditableException();
         }
         checkTerms(startsAt, endsAt, hourlyRate, slots);
@@ -218,11 +217,21 @@ class Shift {
      * it runs; its claims are cancelled with it, so no slot stays taken.
      */
     void cancel(Instant now) {
-        if ((status != ShiftStatus.DRAFT && status != ShiftStatus.PUBLISHED) || !now.isBefore(endsAt)) {
+        if (!cancellableAt(now)) {
             throw new ShiftNotCancellableException();
         }
         status = ShiftStatus.CANCELLED;
         takenSlots = 0;
+    }
+
+    /** Whether {@link #update} is possible: a draft any time, a published shift until it starts. */
+    boolean editableAt(Instant now) {
+        return status == ShiftStatus.DRAFT || (status == ShiftStatus.PUBLISHED && now.isBefore(startsAt));
+    }
+
+    /** Whether {@link #cancel} is possible: a draft or published shift until it ends. */
+    boolean cancellableAt(Instant now) {
+        return (status == ShiftStatus.DRAFT || status == ShiftStatus.PUBLISHED) && now.isBefore(endsAt);
     }
 
     /** A published shift that has ended took place. */

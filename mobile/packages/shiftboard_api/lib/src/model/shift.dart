@@ -31,6 +31,8 @@ part 'shift.g.dart';
 /// * [waitingCount] - How many workers are on the shift's waitlist.
 /// * [qualifications] - Qualifications the shift asks for. Information only; a claim is not checked against them.
 /// * [createdAt]
+/// * [editable] - Whether the shift can be changed at the time of the response: a draft any time, a published shift until it starts (ADR 0026).
+/// * [cancellable] - Whether the shift can be called off at the time of the response: a draft or published shift until it ends.
 @BuiltValue()
 abstract class Shift implements Built<Shift, ShiftBuilder> {
   @BuiltValueField(wireName: r'id')
@@ -83,6 +85,14 @@ abstract class Shift implements Built<Shift, ShiftBuilder> {
 
   @BuiltValueField(wireName: r'createdAt')
   DateTime get createdAt;
+
+  /// Whether the shift can be changed at the time of the response: a draft any time, a published shift until it starts (ADR 0026).
+  @BuiltValueField(wireName: r'editable')
+  bool get editable;
+
+  /// Whether the shift can be called off at the time of the response: a draft or published shift until it ends.
+  @BuiltValueField(wireName: r'cancellable')
+  bool get cancellable;
 
   Shift._();
 
@@ -183,6 +193,16 @@ class _$ShiftSerializer implements PrimitiveSerializer<Shift> {
     yield serializers.serialize(
       object.createdAt,
       specifiedType: const FullType(DateTime),
+    );
+    yield r'editable';
+    yield serializers.serialize(
+      object.editable,
+      specifiedType: const FullType(bool),
+    );
+    yield r'cancellable';
+    yield serializers.serialize(
+      object.cancellable,
+      specifiedType: const FullType(bool),
     );
   }
 
@@ -314,6 +334,20 @@ class _$ShiftSerializer implements PrimitiveSerializer<Shift> {
             specifiedType: const FullType(DateTime),
           ) as DateTime;
           result.createdAt = valueDes;
+          break;
+        case r'editable':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(bool),
+          ) as bool;
+          result.editable = valueDes;
+          break;
+        case r'cancellable':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(bool),
+          ) as bool;
+          result.cancellable = valueDes;
           break;
         default:
           unhandled.add(key);

@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import app.shiftboard.agency.Agencies;
 import app.shiftboard.agency.TenantContext;
+import app.shiftboard.identity.Caller;
 import app.shiftboard.identity.Role;
 import app.shiftboard.identity.Sessions;
 import app.shiftboard.identity.TokenPair;
@@ -24,10 +25,6 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 class SessionService implements Sessions {
-
-    static final String AGENCY_CLAIM = "agency_id";
-    static final String ROLE_CLAIM = "role";
-    static final String CLIENT_CLAIM = "client_id";
 
     private final UserAccountRepository accounts;
     private final RefreshTokenRepository refreshTokens;
@@ -108,10 +105,10 @@ class SessionService implements Sessions {
                 .subject(account.getId().toString())
                 .issuedAt(now)
                 .expiresAt(now.plus(properties.accessTokenTtl()))
-                .claim(AGENCY_CLAIM, account.getAgencyId().toString())
-                .claim(ROLE_CLAIM, account.getRole().name());
+                .claim(Caller.AGENCY_CLAIM, account.getAgencyId().toString())
+                .claim(Caller.ROLE_CLAIM, account.getRole().name());
         if (account.getClientId() != null) {
-            builder.claim(CLIENT_CLAIM, account.getClientId().toString());
+            builder.claim(Caller.CLIENT_CLAIM, account.getClientId().toString());
         }
         var claims = builder.build();
         var header = JwsHeader.with(MacAlgorithm.HS256).build();

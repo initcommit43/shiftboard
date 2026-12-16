@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import app.shiftboard.agency.QualificationSummary;
 import app.shiftboard.client.LocationDetails;
+import app.shiftboard.identity.Caller;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -91,7 +92,7 @@ class WorkerShiftController {
     }
 
     private static UUID accountId(Jwt accessToken) {
-        return UUID.fromString(accessToken.getSubject());
+        return Caller.accountId(accessToken);
     }
 
     record ClientSummary(UUID id, String name) {
@@ -103,6 +104,7 @@ class WorkerShiftController {
     /**
      * @param cancellableUntil until when the worker can drop out in the app; only while pending or confirmed
      * @param cancelledBy      who cancelled; only when cancelled
+     * @param cancelCause      why it was cancelled; only when cancelled
      * @param checkInFrom      from when the worker can check in; only when the agency uses check-in
      *                         and the spot is confirmed or completed
      * @param hoursApproved    the agency approved the hours, so checking out is no longer possible
@@ -113,6 +115,7 @@ class WorkerShiftController {
             Instant claimedAt,
             @JsonInclude(JsonInclude.Include.NON_NULL) Instant cancellableUntil,
             @JsonInclude(JsonInclude.Include.NON_NULL) CancelledBy cancelledBy,
+            @JsonInclude(JsonInclude.Include.NON_NULL) CancelCause cancelCause,
             @JsonInclude(JsonInclude.Include.NON_NULL) Instant checkInFrom,
             @JsonInclude(JsonInclude.Include.NON_NULL) Instant checkedInAt,
             @JsonInclude(JsonInclude.Include.NON_NULL) Instant checkedOutAt,

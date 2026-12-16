@@ -20,6 +20,8 @@ class _$ShiftAssignment extends ShiftAssignment {
   @override
   final CancelledBy? cancelledBy;
   @override
+  final CancelCause? cancelCause;
+  @override
   final String? reason;
   @override
   final DateTime? checkedInAt;
@@ -38,6 +40,7 @@ class _$ShiftAssignment extends ShiftAssignment {
       required this.claimedAt,
       this.decidedAt,
       this.cancelledBy,
+      this.cancelCause,
       this.reason,
       this.checkedInAt,
       this.checkedOutAt,
@@ -60,6 +63,7 @@ class _$ShiftAssignment extends ShiftAssignment {
         claimedAt == other.claimedAt &&
         decidedAt == other.decidedAt &&
         cancelledBy == other.cancelledBy &&
+        cancelCause == other.cancelCause &&
         reason == other.reason &&
         checkedInAt == other.checkedInAt &&
         checkedOutAt == other.checkedOutAt &&
@@ -75,6 +79,7 @@ class _$ShiftAssignment extends ShiftAssignment {
     _$hash = $jc(_$hash, claimedAt.hashCode);
     _$hash = $jc(_$hash, decidedAt.hashCode);
     _$hash = $jc(_$hash, cancelledBy.hashCode);
+    _$hash = $jc(_$hash, cancelCause.hashCode);
     _$hash = $jc(_$hash, reason.hashCode);
     _$hash = $jc(_$hash, checkedInAt.hashCode);
     _$hash = $jc(_$hash, checkedOutAt.hashCode);
@@ -92,6 +97,7 @@ class _$ShiftAssignment extends ShiftAssignment {
           ..add('claimedAt', claimedAt)
           ..add('decidedAt', decidedAt)
           ..add('cancelledBy', cancelledBy)
+          ..add('cancelCause', cancelCause)
           ..add('reason', reason)
           ..add('checkedInAt', checkedInAt)
           ..add('checkedOutAt', checkedOutAt)
@@ -130,6 +136,11 @@ class ShiftAssignmentBuilder
   set cancelledBy(CancelledBy? cancelledBy) =>
       _$this._cancelledBy = cancelledBy;
 
+  CancelCause? _cancelCause;
+  CancelCause? get cancelCause => _$this._cancelCause;
+  set cancelCause(CancelCause? cancelCause) =>
+      _$this._cancelCause = cancelCause;
+
   String? _reason;
   String? get reason => _$this._reason;
   set reason(String? reason) => _$this._reason = reason;
@@ -160,6 +171,7 @@ class ShiftAssignmentBuilder
       _claimedAt = $v.claimedAt;
       _decidedAt = $v.decidedAt;
       _cancelledBy = $v.cancelledBy;
+      _cancelCause = $v.cancelCause;
       _reason = $v.reason;
       _checkedInAt = $v.checkedInAt;
       _checkedOutAt = $v.checkedOutAt;
@@ -196,6 +208,7 @@ class ShiftAssignmentBuilder
                 claimedAt, r'ShiftAssignment', 'claimedAt'),
             decidedAt: decidedAt,
             cancelledBy: cancelledBy,
+            cancelCause: cancelCause,
             reason: reason,
             checkedInAt: checkedInAt,
             checkedOutAt: checkedOutAt,

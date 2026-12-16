@@ -167,6 +167,7 @@ Class | Method | HTTP request | Description
  - [AssignmentSummary](doc/AssignmentSummary.md)
  - [BroadcastRequest](doc/BroadcastRequest.md)
  - [BroadcastResult](doc/BroadcastResult.md)
+ - [CancelCause](doc/CancelCause.md)
  - [CancelledBy](doc/CancelledBy.md)
  - [Client](doc/Client.md)
  - [ClientPage](doc/ClientPage.md)

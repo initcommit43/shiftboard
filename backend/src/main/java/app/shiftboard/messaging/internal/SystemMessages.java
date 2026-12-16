@@ -20,10 +20,10 @@ import org.springframework.transaction.event.TransactionalEventListener;
 @Component
 class SystemMessages {
 
-    private final MessagingService messaging;
+    private final Conversations conversations;
 
-    SystemMessages(MessagingService messaging) {
-        this.messaging = messaging;
+    SystemMessages(Conversations conversations) {
+        this.conversations = conversations;
     }
 
     @TransactionalEventListener
@@ -70,7 +70,7 @@ class SystemMessages {
     @TransactionalEventListener
     void on(AssignmentShiftChanged changed) {
         try (var _ = TenantContext.bind(changed.agencyId())) {
-            messaging.recordShiftChange(
+            conversations.shiftChanged(
                     changed.workerId(), changed.shiftId(), changed.changes(),
                     "assignment:" + changed.assignmentId() + ":" + SystemEvent.SHIFT_CHANGED + ":" + changed.changeId());
         }
@@ -79,7 +79,7 @@ class SystemMessages {
     private void record(UUID agencyId, UUID workerId, UUID shiftId, UUID assignmentId, SystemEvent event) {
         // Bound before the transaction of the message starts, which keeps the agency it was opened with.
         try (var _ = TenantContext.bind(agencyId)) {
-            messaging.recordSystemMessage(workerId, shiftId, event, "assignment:" + assignmentId + ":" + event);
+            conversations.system(workerId, shiftId, event, "assignment:" + assignmentId + ":" + event);
         }
     }
 }

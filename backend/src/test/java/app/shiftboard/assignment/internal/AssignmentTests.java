@@ -103,6 +103,8 @@ class AssignmentTests {
         var assignment = confirmed();
         assignment.cancelByWorker(START.minusSeconds(1), Duration.ZERO);
         assertThat(assignment.getStatus()).isEqualTo(AssignmentStatus.CANCELLED);
+        assertThat(assignment.getCancelledBy()).isEqualTo(CancelledBy.WORKER);
+        assertThat(assignment.getCancelCause()).isEqualTo(CancelCause.WORKER);
     }
 
     @Test
@@ -113,6 +115,7 @@ class AssignmentTests {
 
         assertThat(assignment.getStatus()).isEqualTo(AssignmentStatus.CANCELLED);
         assertThat(assignment.getCancelledBy()).isEqualTo(CancelledBy.AGENCY);
+        assertThat(assignment.getCancelCause()).isEqualTo(CancelCause.REMOVED);
         assertThat(assignment.getReason()).isEqualTo("Kann laut Rücksprache nicht kommen");
         assertConflict("assignment_not_active", assignment, again -> again.remove("Nochmal", BEFORE));
     }
@@ -125,6 +128,7 @@ class AssignmentTests {
 
         assertThat(assignment.getStatus()).isEqualTo(AssignmentStatus.CANCELLED);
         assertThat(assignment.getCancelledBy()).isEqualTo(CancelledBy.AGENCY);
+        assertThat(assignment.getCancelCause()).isEqualTo(CancelCause.SHIFT_CANCELLED);
         assertThat(assignment.getReason()).isNull();
     }
 
