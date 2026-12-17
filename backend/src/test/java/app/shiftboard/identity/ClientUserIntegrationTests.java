@@ -115,6 +115,7 @@ class ClientUserIntegrationTests extends IntegrationTest {
                 .expectStatus().isOk()
                 .expectBody(TokenPair.class).returnResult().getResponseBody();
         var invited = invite("Karl", "Huber", TestData.email());
+        get("/api/v1/client/shifts", tokens).expectStatus().isOk();
 
         for (var invitation : new Map<?, ?>[] {active, invited}) {
             var userId = ((Map<?, ?>) invitation.get("user")).get("id");
@@ -126,6 +127,9 @@ class ClientUserIntegrationTests extends IntegrationTest {
                     .expectStatus().isOk();
         }
 
+        // The access token already issued stops working right away, not when it expires.
+        expectProblem(get("/api/v1/client/shifts", tokens), 401, "unauthenticated");
+        expectProblem(get("/api/v1/me", tokens), 401, "unauthenticated");
         expectProblem(postLogin(email, NEW_PASSWORD, DASHBOARD), 403, "account_deactivated");
         expectProblem(postRefreshToken("/api/v1/auth/refresh", tokens.refreshToken()), 401, "invalid_refresh_token");
         expectProblem(completeSetup((String) invited.get("setupCode"), NEW_PASSWORD), 404, "setup_code_invalid");
@@ -142,6 +146,7 @@ class ClientUserIntegrationTests extends IntegrationTest {
 
         switchPortal(false);
 
+        expectProblem(get("/api/v1/client/shifts", tokens), 401, "unauthenticated");
         expectProblem(postLogin(email, NEW_PASSWORD, DASHBOARD), 403, "client_portal_off");
         expectProblem(postRefreshToken("/api/v1/auth/refresh", tokens.refreshToken()), 403, "client_portal_off");
         expectProblem(client.get().uri("/api/v1/client-setup/{code}", pending.get("setupCode")).exchange(),
