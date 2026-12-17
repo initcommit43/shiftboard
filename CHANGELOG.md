@@ -2,6 +2,52 @@
 
 Notable changes per slice. One version tag per completed slice during the MVP.
 
+## v0.10.0 (2026-12-17): slice 8.2, client portal staff requests
+
+### Added
+
+- Clients request staff in the portal: location, role, date, start and end ("ca." for an estimated end, an end before the start means the next day), number of people and notes. They see each request's status, a link to the shift once it is published and the reason when it was declined, and withdraw a request while it is open.
+- Dispatchers see the open requests with a count in the navigation, and the accepted, declined and withdrawn ones on their own tabs. "Als Schicht anlegen" opens the new-shift form filled in from the request, and the dispatcher adds the rate; declining needs a reason. A request withdrawn in the meantime creates no shift.
+- Dispatchers handle requests that arrived before the portal was switched off.
+- The dashboard header shows the logged-in user's name.
+- Demo data has five staff requests from the demo client: two open, one turned into a shift, one declined and one withdrawn.
+
+### Changed
+
+- Demo data is in English; names and addresses stay Austrian.
+- The API says why a claim was cancelled (`cancelCause`) and whether a shift can still be edited or cancelled (`canEdit`, `canCancel`). The dashboard and the app use these instead of working it out themselves. `cancelledBy` stays for installed app versions.
+- Every change of a booked spot (claim, move up, drop-out, removal, shift change) goes through one bookings module with one lock order (ADR 0033).
+
+### Fixed
+
+- A worker removed from a shift that was cancelled later was told in the app that the shift was cancelled, instead of that they were removed.
+- The shift and staff request tables no longer run past the edge of the page.
+
+## v0.9.0 (2026-10-30): slice 8.1, client portal access and shifts
+
+### Added
+
+- Admins switch on the client portal under the dashboard settings; it is off by default (ADR 0032).
+- Dispatchers add portal users to a client on the new "Kunden" page and pass on a one-time setup link that is valid for 7 days. They create a new link for someone who hasn't set a password yet, and end a user's access after a confirmation. A deactivated user can't log in or renew a session; an access token already issued runs out within 15 minutes.
+- Client users set their password with the link and log in on the same login page as the agency. They land in their own portal and can't reach any agency or worker endpoint.
+- The portal lists the client's upcoming and past shifts with date, times, location, status and fill status ("4 von 5", "Voll"), cancelled ones included and drafts left out. A shift's detail names the confirmed workers. Clients never see the hourly rate, contact details or requests.
+- Demo data has an active and an invited client user for "Nordlicht Logistik" and a cancelled shift; the demo login is in the README.
+
+## v0.8.0 (2026-10-30): slice 7, real-time chat
+
+### Added
+
+- New messages and reads reach open apps within a second through a server-sent event stream: the dashboard inbox and unread badge, and the worker's chat and badge in the app while it is in the foreground (ADR 0031). Push still covers a closed app.
+- Both apps fall back to polling while the stream is down, reconnect with backoff and catch up once after a reconnect.
+- System messages for the waitlist and for a changed shift now reach both apps in the API. The generated clients accept enum values they don't know yet, so a new value doesn't break an installed app (ADR 0030).
+
+### Fixed
+
+- The app's chat loaded its messages while hidden behind another tab, which marked them read and cleared the unread badge.
+- A worker joining the waitlist at the moment a spot freed up could end up waiting while the spot stayed free.
+- A worker claiming two overlapping shifts at the same moment could get an error instead of one spot.
+- A full shift that had already started still offered the waitlist on the app's shift card.
+
 ## v0.7.0 (2026-10-23): slice 6, waitlist
 
 ### Added
