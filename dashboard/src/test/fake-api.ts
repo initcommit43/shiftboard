@@ -27,6 +27,7 @@ import {
   ConversationEventToJSON,
   ConversationToJSON,
   type Location,
+  LocationToJSON,
   type Message,
   MessageToJSON,
   MessageType,
@@ -1025,6 +1026,37 @@ data: ${JSON.stringify(ConversationEventToJSON(notice))}
     return json(issueSetupCode(clientId, created), 201)
   }
 
+  /** Adds or changes a client or one of its locations; names are unique as in the API. */
+  function saveClient(route: string, body: Record<string, string>) {
+    const [method, path = ''] = route.split(' ')
+    const [, , clientId, locations, locationId] = path.split('/')
+    const name = body['name'] ?? ''
+    const id = `0199c3a0-0000-7000-8000-0000000009${String(api.calls.length).padStart(2, '0')}`
+    const status = method === 'POST' ? 201 : 200
+    const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, 'de')
+    const found = api.clients.find((it) => it.id === clientId)
+    if (clientId !== undefined && !found) {
+      return problem(404, 'client_not_found')
+    }
+    if (locations === undefined) {
+      if (api.clients.some((it) => it.name === name && it !== found)) {
+        return problem(409, 'client_name_taken')
+      }
+      const saved: Client = found ? { ...found, name } : { id, name, locations: [] }
+      api.clients = [...api.clients.filter((it) => it !== found), saved].sort(byName)
+      return json(ClientToJSON(saved), status)
+    }
+    const others = found?.locations.filter((it) => it.id !== locationId) ?? []
+    if (others.some((it) => it.name === name)) {
+      return problem(409, 'location_name_taken')
+    }
+    const saved: Location = { id: locationId ?? id, name, address: body['address'] ?? '' }
+    api.clients = api.clients.map((it) =>
+      it === found ? { ...it, locations: [...others, saved].sort(byName) } : it,
+    )
+    return json(LocationToJSON(saved), status)
+  }
+
   function clientUserAction(clientId: string, userId: string, action: string) {
     const users = api.clientUsers[clientId] ?? []
     const found = users.find((it) => it.id === userId)
@@ -1324,6 +1356,9 @@ data: ${JSON.stringify(ConversationEventToJSON(notice))}
     }
     if (/^(GET|POST) \/staff-requests(\/|$)/.test(route)) {
       return staffRequestsRoute(route, url, body)
+    }
+    if (/^(POST|PUT) \/clients(\/[^/]+(\/locations(\/[^/]+)?)?)?$/.test(route)) {
+      return saveClient(route, body as Record<string, string>)
     }
     const clientUsersRoute = /^(GET|POST) \/clients\/([^/]+)\/users$/.exec(route)
     if (clientUsersRoute) {

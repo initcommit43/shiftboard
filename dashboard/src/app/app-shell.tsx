@@ -115,16 +115,6 @@ function StaffRequestsNavItem() {
   )
 }
 
-/** The clients and their portal access; there only while the client portal is switched on. */
-function ClientsNavItem() {
-  const { t } = useTranslation()
-
-  if (!useClientPortalOn()) {
-    return null
-  }
-  return <NavItem to="/clients" icon={Building2} label={t('shell.nav.clients')} />
-}
-
 export function AppShell() {
   const { t } = useTranslation()
   const { agency } = useCurrentUser()
@@ -150,7 +140,7 @@ export function AppShell() {
               <UnreadMessagesBadge />
             </NavItem>
             <StaffRequestsNavItem />
-            <ClientsNavItem />
+            <NavItem to="/clients" icon={Building2} label={t('shell.nav.clients')} />
             <NavItem to="/settings" icon={SlidersHorizontal} label={t('shell.nav.settings')} />
           </nav>
         </aside>

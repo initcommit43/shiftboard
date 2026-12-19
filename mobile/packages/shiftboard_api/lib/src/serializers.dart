@@ -26,6 +26,7 @@ import 'package:shiftboard_api/src/model/cancel_cause.dart';
 import 'package:shiftboard_api/src/model/cancelled_by.dart';
 import 'package:shiftboard_api/src/model/client.dart';
 import 'package:shiftboard_api/src/model/client_page.dart';
+import 'package:shiftboard_api/src/model/client_request.dart';
 import 'package:shiftboard_api/src/model/client_setup_info.dart';
 import 'package:shiftboard_api/src/model/client_setup_request.dart';
 import 'package:shiftboard_api/src/model/client_shift.dart';
@@ -52,6 +53,7 @@ import 'package:shiftboard_api/src/model/hours_request.dart';
 import 'package:shiftboard_api/src/model/hours_shift.dart';
 import 'package:shiftboard_api/src/model/hours_status.dart';
 import 'package:shiftboard_api/src/model/location.dart';
+import 'package:shiftboard_api/src/model/location_request.dart';
 import 'package:shiftboard_api/src/model/login_request.dart';
 import 'package:shiftboard_api/src/model/message.dart';
 import 'package:shiftboard_api/src/model/message_page.dart';
@@ -116,6 +118,7 @@ part 'serializers.g.dart';
   CancelledBy,
   Client,
   ClientPage,
+  ClientRequest,
   ClientSetupInfo,
   ClientSetupRequest,
   ClientShift,
@@ -143,6 +146,7 @@ part 'serializers.g.dart';
   HoursShift,
   HoursStatus,
   Location,
+  LocationRequest,
   LoginRequest,
   Message,
   MessagePage,

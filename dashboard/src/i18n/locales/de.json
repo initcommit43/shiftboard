@@ -267,6 +267,7 @@
     "waitlist_entry_not_found": "Diese Person ist nicht mehr auf der Warteliste: Sie hat sich ausgetragen oder ist nachgerückt. Die Liste wurde aktualisiert.",
     "client_portal_off": "Das Kundenportal ist ausgeschaltet.",
     "client_not_found": "Diesen Kunden gibt es nicht mehr.",
+    "location_not_found": "Diesen Einsatzort gibt es nicht mehr.",
     "client_user_not_found": "Diesen Zugang gibt es nicht mehr. Die Liste wurde aktualisiert.",
     "client_user_not_invited": "Diese Person hat schon ein Passwort gesetzt oder keinen Zugang mehr. Die Liste wurde aktualisiert.",
     "email_already_registered": "Mit dieser E-Mail-Adresse gibt es schon ein Konto.",
@@ -664,21 +665,19 @@
   },
   "clients": {
     "title": "Kunden",
-    "description": "Gebt Ansprechpersonen eurer Kunden Zugang zum Kundenportal. Dort sehen sie ihre Schichten und wer kommt.",
+    "description": "Für wen ihr Schichten plant und wo sie stattfinden.",
     "loading": "Kunden werden geladen …",
     "columns": {
       "name": "Kunde",
       "locations": "Einsatzorte",
       "actions": "Aktionen"
     },
-    "access": "Zugänge",
-    "accessNamed": "Zugänge von {{name}}",
     "count_one": "{{count}} Kunde",
     "count_other": "{{count}} Kunden",
     "back": "Alle Kunden",
     "empty": {
       "title": "Noch keine Kunden",
-      "description": "Für eure Agentur ist noch kein Kunde hinterlegt."
+      "description": "Lege einen Kunden mit Einsatzort an, um Schichten für ihn zu erstellen."
     },
     "error": {
       "title": "Kunden konnten nicht geladen werden",
@@ -689,13 +688,8 @@
       "title": "Kunde nicht gefunden",
       "description": "Diesen Kunden gibt es nicht oder nicht mehr."
     },
-    "portalOff": {
-      "title": "Das Kundenportal ist ausgeschaltet",
-      "description": "Ein Admin kann es in den Einstellungen unter Zusatzfunktionen einschalten.",
-      "descriptionAdmin": "Schalte es in den Einstellungen unter Zusatzfunktionen ein, um Kunden Zugang zu geben.",
-      "toSettings": "Zu den Einstellungen"
-    },
     "users": {
+      "title": "Zugänge zum Kundenportal",
       "description": "Wer bei {{client}} Zugang zum Kundenportal hat. Dort sind die Schichten von {{client}} und die Namen der bestätigten Mitarbeiter:innen zu sehen, keine Stundenlöhne.",
       "loading": "Zugänge werden geladen …",
       "columns": {
@@ -758,6 +752,49 @@
         "confirm": "Zugang beenden",
         "done": "Zugang von {{name}} beendet",
         "doneDescription": "Die Person ist auf allen Geräten abgemeldet."
+      }
+    },
+    "open": "Öffnen",
+    "openNamed": "{{name}} öffnen",
+    "add": {
+      "action": "Kunde anlegen",
+      "description": "Danach legst du fest, wo die Schichten stattfinden."
+    },
+    "rename": {
+      "action": "Umbenennen",
+      "title": "{{name}} umbenennen",
+      "description": "Der neue Name erscheint bei allen Schichten, auch bei vergangenen."
+    },
+    "form": {
+      "name": "Name",
+      "address": "Adresse",
+      "cancel": "Abbrechen",
+      "save": "Speichern",
+      "added": "Angelegt",
+      "saved": "Gespeichert",
+      "errors": {
+        "required": "Bitte ausfüllen.",
+        "invalid_length": "Der Text ist zu lang.",
+        "taken": "Diesen Namen gibt es schon.",
+        "unknown": "Diese Angabe wurde nicht angenommen."
+      }
+    },
+    "locations": {
+      "title": "Einsatzorte",
+      "description": "Zur Auswahl, wenn du eine Schicht erstellst.",
+      "empty": {
+        "title": "Noch keine Einsatzorte",
+        "description": "Ohne Einsatzort lässt sich für {{client}} keine Schicht erstellen."
+      },
+      "add": {
+        "action": "Einsatzort anlegen",
+        "description": "Mitarbeiter:innen sehen Name und Adresse bei der Schicht und können sie in der Karte öffnen."
+      },
+      "change": {
+        "action": "Bearbeiten",
+        "actionNamed": "{{name}} bearbeiten",
+        "title": "{{name}} bearbeiten",
+        "description": "Gilt für alle Schichten an diesem Ort, auch für vergangene. Mitarbeiter:innen sehen die Änderung in der App, werden aber nicht benachrichtigt."
       }
     }
   },

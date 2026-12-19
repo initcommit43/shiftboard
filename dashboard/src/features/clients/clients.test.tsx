@@ -3,10 +3,10 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import { ClientUserStatus } from '@/api/generated'
-import { dispatcher, hafenhalle, installFakeApi, nordlicht, petra, problem, tobias } from '@/test/fake-api'
+import { hafenhalle, installFakeApi, nordlicht, petra, problem, tobias } from '@/test/fake-api'
 import { renderApp } from '@/test/render'
 
-describe('client users', () => {
+describe('clients', () => {
   let api: ReturnType<typeof installFakeApi>
 
   beforeEach(() => {
@@ -25,7 +25,8 @@ describe('client users', () => {
   }
 
   describe('navigation', () => {
-    it('offers the clients while the client portal is on', async () => {
+    it('offers the clients also while the client portal is off', async () => {
+      api.features = { contactButton: false, checkIn: false, clientPortal: false }
       const user = userEvent.setup()
       const { router } = renderApp('/signups')
 
@@ -39,33 +40,92 @@ describe('client users', () => {
       expect(screen.getByText('2 Kunden')).toBeInTheDocument()
     })
 
-    it('hides the clients while the client portal is off', async () => {
-      api.features = { contactButton: false, checkIn: false, clientPortal: false }
-      renderApp('/signups')
-
-      const navigation = await screen.findByRole('navigation', { name: 'Hauptnavigation' })
-      expect(await within(navigation).findByRole('link', { name: 'Einstellungen' })).toBeInTheDocument()
-      await waitFor(() => {
-        expect(api.count('GET /agency/features')).toBe(1)
-      })
-      expect(within(navigation).queryByRole('link', { name: 'Kunden' })).not.toBeInTheDocument()
-    })
-
-    it('explains a deep link while the client portal is off and loads no client users', async () => {
+    it('leaves portal access out while the client portal is off', async () => {
       api.features = { contactButton: false, checkIn: false, clientPortal: false }
       renderApp(`/clients/${nordlicht.id}`)
 
-      expect(await screen.findByText('Das Kundenportal ist ausgeschaltet')).toBeInTheDocument()
-      expect(screen.getByText(/Ein Admin kann es in den Einstellungen/)).toBeInTheDocument()
+      expect(await screen.findByRole('cell', { name: 'Zentrallager Linz' })).toBeInTheDocument()
+      await waitFor(() => {
+        expect(api.count('GET /agency/features')).toBe(1)
+      })
+      expect(screen.queryByRole('button', { name: 'Zugang anlegen' })).not.toBeInTheDocument()
       expect(api.count(`GET /clients/${nordlicht.id}/users`)).toBe(0)
     })
+  })
 
-    it('points admins to the settings while the client portal is off', async () => {
-      api.user = { ...dispatcher, role: 'ADMIN' }
-      api.features = { contactButton: false, checkIn: false, clientPortal: false }
-      renderApp('/clients')
+  describe('managing clients and locations', () => {
+    async function openDialog(path: string, button: string) {
+      const user = userEvent.setup()
+      const { router } = renderApp(path)
+      await user.click(await screen.findByRole('button', { name: button }))
+      return { user, router, dialog: within(await screen.findByRole('alertdialog')) }
+    }
 
-      expect(await screen.findByRole('link', { name: 'Zu den Einstellungen' })).toHaveAttribute('href', '/settings')
+    it('adds a client, opens it and adds its first location', async () => {
+      const { user, router, dialog } = await openDialog('/clients', 'Kunde anlegen')
+      await user.type(dialog.getByLabelText('Name'), ' Hotel Lindenhof ')
+      await user.click(dialog.getByRole('button', { name: 'Speichern' }))
+
+      expect(await screen.findByRole('heading', { name: 'Hotel Lindenhof' })).toBeInTheDocument()
+      expect(router.state.location.pathname).toMatch(/^\/clients\/.+/)
+      expect(screen.getByText('Noch keine Einsatzorte')).toBeInTheDocument()
+      expect(api.calls.find((it) => it.route === 'POST /clients')?.body).toEqual({ name: 'Hotel Lindenhof' })
+
+      await user.click(screen.getByRole('button', { name: 'Einsatzort anlegen' }))
+      const location = within(await screen.findByRole('alertdialog'))
+      await user.type(location.getByLabelText('Name'), 'Festsaal')
+      await user.type(location.getByLabelText('Adresse'), 'Lindenweg 3, 4020 Linz')
+      await user.click(location.getByRole('button', { name: 'Speichern' }))
+
+      expect(await screen.findByRole('cell', { name: 'Lindenweg 3, 4020 Linz' })).toBeInTheDocument()
+      await waitFor(() => {
+        expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+      })
+    })
+
+    it('renames a client', async () => {
+      const { user, dialog } = await openDialog(`/clients/${nordlicht.id}`, 'Umbenennen')
+      const name = dialog.getByLabelText('Name')
+      expect(name).toHaveValue('Nordlicht Logistik')
+      await user.type(name, ' GmbH')
+      await user.click(dialog.getByRole('button', { name: 'Speichern' }))
+
+      expect(await screen.findByRole('heading', { name: 'Nordlicht Logistik GmbH' })).toBeInTheDocument()
+    })
+
+    it('changes the address of a location and says that nobody is notified', async () => {
+      const { user, dialog } = await openDialog(`/clients/${nordlicht.id}`, 'Zentrallager Linz bearbeiten')
+      expect(dialog.getByText(/werden aber nicht benachrichtigt/)).toBeInTheDocument()
+      const address = dialog.getByLabelText('Adresse')
+      await user.clear(address)
+      await user.type(address, 'Hafenstraße 1, 4020 Linz')
+      await user.click(dialog.getByRole('button', { name: 'Speichern' }))
+
+      expect(await screen.findByRole('cell', { name: 'Hafenstraße 1, 4020 Linz' })).toBeInTheDocument()
+    })
+
+    it('keeps the dialog open for a name that is taken or missing', async () => {
+      const { user, dialog } = await openDialog('/clients', 'Kunde anlegen')
+      await user.click(dialog.getByRole('button', { name: 'Speichern' }))
+      const name = dialog.getByLabelText('Name')
+      expect(name).toHaveAccessibleDescription('Bitte ausfüllen.')
+      expect(name).toHaveFocus()
+      expect(api.count('POST /clients')).toBe(0)
+
+      await user.type(name, nordlicht.name)
+      await user.click(dialog.getByRole('button', { name: 'Speichern' }))
+      await waitFor(() => {
+        expect(name).toHaveAccessibleDescription('Diesen Namen gibt es schon.')
+      })
+    })
+
+    it('shows an error that is not about a field', async () => {
+      api.respondOnce('POST /clients', problem(500, 'internal_error'))
+      const { user, dialog } = await openDialog('/clients', 'Kunde anlegen')
+      await user.type(dialog.getByLabelText('Name'), 'Hotel Lindenhof')
+      await user.click(dialog.getByRole('button', { name: 'Speichern' }))
+
+      expect(await dialog.findByRole('alert')).toHaveTextContent('Etwas ist schiefgelaufen')
     })
   })
 

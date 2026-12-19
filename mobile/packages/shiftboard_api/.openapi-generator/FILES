@@ -38,6 +38,7 @@ lib/src/model/cancel_cause.dart
 lib/src/model/cancelled_by.dart
 lib/src/model/client.dart
 lib/src/model/client_page.dart
+lib/src/model/client_request.dart
 lib/src/model/client_setup_info.dart
 lib/src/model/client_setup_request.dart
 lib/src/model/client_shift.dart
@@ -65,6 +66,7 @@ lib/src/model/hours_request.dart
 lib/src/model/hours_shift.dart
 lib/src/model/hours_status.dart
 lib/src/model/location.dart
+lib/src/model/location_request.dart
 lib/src/model/login_request.dart
 lib/src/model/message.dart
 lib/src/model/message_page.dart

@@ -4,8 +4,9 @@ import { toast } from 'sonner'
 
 import { clientsApi, clientUsersApi } from '@/api/client'
 import { errorMessage } from '@/api/errors'
-import type { ClientUser, ClientUserRequest } from '@/api/generated'
+import type { ClientRequest, ClientUser, ClientUserRequest, LocationRequest } from '@/api/generated'
 import { useAgencyFeatures } from '@/features/settings/queries'
+import { shiftKeys } from '@/features/shifts/queries'
 
 export const PAGE_SIZE = 20
 
@@ -13,6 +14,7 @@ export const PAGE_SIZE = 20
 const ALL_CLIENTS_SIZE = 100
 
 export const clientKeys = {
+  root: ['clients'] as const,
   list: (page: number) => ['clients', 'list', page] as const,
   all: ['clients', 'all'] as const,
   users: (clientId: string) => ['client-users', clientId] as const,
@@ -48,6 +50,51 @@ export function useClient(clientId: string) {
     queryFn: ({ signal }) => clientsApi.listClients({ size: ALL_CLIENTS_SIZE }, { signal }),
     select: (page) => page.content.find((it) => it.id === clientId) ?? null,
   })
+}
+
+/** Saves a client or one of its locations, then refreshes everything that shows their names. */
+function useSaveClient<V, R>(save: (values: V) => Promise<R>, doneKey: 'added' | 'saved') {
+  const { t } = useTranslation()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: save,
+    onSuccess: async () => {
+      void queryClient.invalidateQueries({ queryKey: shiftKeys.all })
+      void queryClient.invalidateQueries({ queryKey: shiftKeys.formOptions })
+      await queryClient.invalidateQueries({ queryKey: clientKeys.root })
+      toast.success(t(`clients.form.${doneKey}`))
+    },
+  })
+}
+
+export function useCreateClient() {
+  return useSaveClient(
+    (clientRequest: ClientRequest) => clientsApi.createClient({ clientRequest }),
+    'added',
+  )
+}
+
+export function useRenameClient(clientId: string) {
+  return useSaveClient(
+    (clientRequest: ClientRequest) => clientsApi.updateClient({ clientId, clientRequest }),
+    'saved',
+  )
+}
+
+export function useAddLocation(clientId: string) {
+  return useSaveClient(
+    (locationRequest: LocationRequest) => clientsApi.createLocation({ clientId, locationRequest }),
+    'added',
+  )
+}
+
+export function useChangeLocation(clientId: string, locationId: string) {
+  return useSaveClient(
+    (locationRequest: LocationRequest) =>
+      clientsApi.updateLocation({ clientId, locationId, locationRequest }),
+    'saved',
+  )
 }
 
 /** The portal users of a client, sorted by last and first name. */

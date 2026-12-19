@@ -267,6 +267,7 @@
     "waitlist_entry_not_found": "This person is no longer on the waitlist: they left or moved up. The list has been updated.",
     "client_portal_off": "The client portal is switched off.",
     "client_not_found": "This client no longer exists.",
+    "location_not_found": "This location no longer exists.",
     "client_user_not_found": "This access no longer exists. The list has been updated.",
     "client_user_not_invited": "This person has already set a password or no longer has access. The list has been updated.",
     "email_already_registered": "There is already an account with this email address.",
@@ -664,21 +665,19 @@
   },
   "clients": {
     "title": "Clients",
-    "description": "Give your clients' contacts access to the client portal. There they see their shifts and who is coming.",
+    "description": "Who you plan shifts for and where they take place.",
     "loading": "Loading clients …",
     "columns": {
       "name": "Client",
       "locations": "Locations",
       "actions": "Actions"
     },
-    "access": "Access",
-    "accessNamed": "Access for {{name}}",
     "count_one": "{{count}} client",
     "count_other": "{{count}} clients",
     "back": "All clients",
     "empty": {
       "title": "No clients yet",
-      "description": "Your agency has no clients set up yet."
+      "description": "Add a client with a location to create shifts for them."
     },
     "error": {
       "title": "Clients couldn't be loaded",
@@ -689,13 +688,8 @@
       "title": "Client not found",
       "description": "This client doesn't exist or no longer exists."
     },
-    "portalOff": {
-      "title": "The client portal is switched off",
-      "description": "An admin can switch it on in the settings under Optional features.",
-      "descriptionAdmin": "Switch it on in the settings under Optional features to give clients access.",
-      "toSettings": "Go to settings"
-    },
     "users": {
+      "title": "Client portal access",
       "description": "Who at {{client}} has access to the client portal. It shows the shifts of {{client}} and the names of confirmed workers, no hourly rates.",
       "loading": "Loading access …",
       "columns": {
@@ -758,6 +752,49 @@
         "confirm": "End access",
         "done": "Access for {{name}} ended",
         "doneDescription": "The person is logged out on all devices."
+      }
+    },
+    "open": "Open",
+    "openNamed": "Open {{name}}",
+    "add": {
+      "action": "Add client",
+      "description": "Next, you add where their shifts take place."
+    },
+    "rename": {
+      "action": "Rename",
+      "title": "Rename {{name}}",
+      "description": "The new name shows on all shifts, past ones included."
+    },
+    "form": {
+      "name": "Name",
+      "address": "Address",
+      "cancel": "Cancel",
+      "save": "Save",
+      "added": "Added",
+      "saved": "Saved",
+      "errors": {
+        "required": "Please fill in.",
+        "invalid_length": "The text is too long.",
+        "taken": "This name is already in use.",
+        "unknown": "This value was not accepted."
+      }
+    },
+    "locations": {
+      "title": "Locations",
+      "description": "To choose from when you create a shift.",
+      "empty": {
+        "title": "No locations yet",
+        "description": "Without a location, you can't create a shift for {{client}}."
+      },
+      "add": {
+        "action": "Add location",
+        "description": "Workers see the name and address on the shift and can open it on the map."
+      },
+      "change": {
+        "action": "Edit",
+        "actionNamed": "Edit {{name}}",
+        "title": "Edit {{name}}",
+        "description": "Applies to all shifts at this location, past ones included. Workers see the change in the app but are not notified."
       }
     }
   },
