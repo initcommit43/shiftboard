@@ -6,6 +6,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import org.hibernate.annotations.TenantId;
+import org.hibernate.annotations.UuidGenerator;
 
 /**
  * A site of a client that shifts take place at, such as its central warehouse.
@@ -15,6 +16,7 @@ import org.hibernate.annotations.TenantId;
 class Location {
 
     @Id
+    @UuidGenerator(style = UuidGenerator.Style.VERSION_7)
     private UUID id;
 
     @TenantId
@@ -27,6 +29,17 @@ class Location {
     private String address;
 
     protected Location() {
+    }
+
+    Location(UUID clientId, String name, String address) {
+        this.clientId = clientId;
+        this.name = name;
+        this.address = address;
+    }
+
+    void change(String name, String address) {
+        this.name = name;
+        this.address = address;
     }
 
     UUID getId() {
