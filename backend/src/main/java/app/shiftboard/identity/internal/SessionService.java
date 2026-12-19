@@ -86,12 +86,26 @@ class SessionService implements Sessions {
             throw new ApiException(
                     HttpStatus.FORBIDDEN, "account_deactivated", "The agency has ended the access of this account.");
         }
-        boolean portalOn;
-        try (var _ = TenantContext.bind(account.getAgencyId())) {
-            portalOn = agencies.features().clientPortal();
-        }
-        if (!portalOn) {
+        if (!clientPortalOn(account)) {
             throw ClientUserService.portalOff();
+        }
+    }
+
+    /**
+     * Whether the account behind an access token may still use it. Checked on every request of a
+     * client user, so deactivating them or switching the portal off ends their access at once
+     * instead of when the token expires.
+     */
+    boolean admitted(UUID accountId) {
+        return accounts.findById(accountId)
+                .filter(account -> account.getRole() != Role.CLIENT
+                        || (account.getStatus() != AccountStatus.DEACTIVATED && clientPortalOn(account)))
+                .isPresent();
+    }
+
+    private boolean clientPortalOn(UserAccount account) {
+        try (var _ = TenantContext.bind(account.getAgencyId())) {
+            return agencies.features().clientPortal();
         }
     }
 
