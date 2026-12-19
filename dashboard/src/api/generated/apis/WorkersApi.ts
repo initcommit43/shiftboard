@@ -41,6 +41,13 @@ export interface ApproveWorkerRequest {
     workerId: string;
 }
 
+export interface DeactivateWorkerRequest {
+    /**
+     * 
+     */
+    workerId: string;
+}
+
 export interface ListWorkersRequest {
     /**
      * Only workers with this status.
@@ -54,6 +61,13 @@ export interface ListWorkersRequest {
      * Page size.
      */
     size?: number;
+}
+
+export interface ReactivateWorkerRequest {
+    /**
+     * 
+     */
+    workerId: string;
 }
 
 export interface RejectWorkerRequest {
@@ -124,6 +138,61 @@ export class WorkersApi extends runtime.BaseAPI {
     }
 
     /**
+     * Creates request options for deactivateWorker without sending the request
+     */
+    async deactivateWorkerRequestOpts(requestParameters: DeactivateWorkerRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['workerId'] == null) {
+            throw new runtime.RequiredError(
+                'workerId',
+                'Required parameter "workerId" was null or undefined when calling deactivateWorker().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/workers/{workerId}/deactivate`;
+        urlPath = urlPath.replace('{workerId}', encodeURIComponent(String(requestParameters['workerId'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * Sets the worker to `INACTIVE`: they no longer see or claim shifts. They lose their spots, requests and waitlist places on shifts that have not started, are told so, and the spots go to the waitlist. Deactivating twice changes nothing. Dispatchers and admins only.  Error codes: `forbidden` (403), `worker_not_found` (404), `worker_pending` (409, approve or reject the signup instead). 
+     * Take a worker out of the pool
+     */
+    async deactivateWorkerRaw(requestParameters: DeactivateWorkerRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Worker>> {
+        const requestOptions = await this.deactivateWorkerRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => WorkerFromJSON(jsonValue));
+    }
+
+    /**
+     * Sets the worker to `INACTIVE`: they no longer see or claim shifts. They lose their spots, requests and waitlist places on shifts that have not started, are told so, and the spots go to the waitlist. Deactivating twice changes nothing. Dispatchers and admins only.  Error codes: `forbidden` (403), `worker_not_found` (404), `worker_pending` (409, approve or reject the signup instead). 
+     * Take a worker out of the pool
+     */
+    async deactivateWorker(requestParameters: DeactivateWorkerRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Worker> {
+        const response = await this.deactivateWorkerRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Creates request options for listWorkers without sending the request
      */
     async listWorkersRequestOpts(requestParameters: ListWorkersRequest): Promise<runtime.RequestOpts> {
@@ -179,6 +248,61 @@ export class WorkersApi extends runtime.BaseAPI {
      */
     async listWorkers(requestParameters: ListWorkersRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<WorkerPage> {
         const response = await this.listWorkersRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for reactivateWorker without sending the request
+     */
+    async reactivateWorkerRequestOpts(requestParameters: ReactivateWorkerRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['workerId'] == null) {
+            throw new runtime.RequiredError(
+                'workerId',
+                'Required parameter "workerId" was null or undefined when calling reactivateWorker().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/workers/{workerId}/reactivate`;
+        urlPath = urlPath.replace('{workerId}', encodeURIComponent(String(requestParameters['workerId'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * Sets a deactivated or rejected worker to `ACTIVE`. The spots they lost do not come back. Reactivating an active worker changes nothing. Dispatchers and admins only.  Error codes: `forbidden` (403), `worker_not_found` (404), `worker_pending` (409, approve or reject the signup instead). 
+     * Take a worker back into the pool
+     */
+    async reactivateWorkerRaw(requestParameters: ReactivateWorkerRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Worker>> {
+        const requestOptions = await this.reactivateWorkerRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => WorkerFromJSON(jsonValue));
+    }
+
+    /**
+     * Sets a deactivated or rejected worker to `ACTIVE`. The spots they lost do not come back. Reactivating an active worker changes nothing. Dispatchers and admins only.  Error codes: `forbidden` (403), `worker_not_found` (404), `worker_pending` (409, approve or reject the signup instead). 
+     * Take a worker back into the pool
+     */
+    async reactivateWorker(requestParameters: ReactivateWorkerRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Worker> {
+        const response = await this.reactivateWorkerRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

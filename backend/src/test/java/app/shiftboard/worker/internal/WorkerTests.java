@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import java.time.LocalDate;
 import java.util.UUID;
 
+import app.shiftboard.system.ApiException;
 import org.junit.jupiter.api.Test;
 
 class WorkerTests {
@@ -54,6 +55,40 @@ class WorkerTests {
         assertThatExceptionOfType(WorkerNotPendingException.class).isThrownBy(worker::approve);
         assertThatExceptionOfType(WorkerNotPendingException.class).isThrownBy(worker::reject);
         assertThat(worker.getStatus()).isEqualTo(WorkerStatus.INACTIVE);
+    }
+
+    @Test
+    void anActiveWorkerLeavesThePoolOnceAndComesBack() {
+        var worker = pendingWorker();
+        worker.approve();
+
+        assertThat(worker.deactivate()).isTrue();
+        assertThat(worker.getStatus()).isEqualTo(WorkerStatus.INACTIVE);
+        assertThat(worker.deactivate()).as("already inactive").isFalse();
+
+        worker.reactivate();
+        assertThat(worker.getStatus()).isEqualTo(WorkerStatus.ACTIVE);
+    }
+
+    @Test
+    void aRejectedWorkerCanBeTakenIntoThePoolLater() {
+        var worker = pendingWorker();
+        worker.reject();
+
+        worker.reactivate();
+
+        assertThat(worker.getStatus()).isEqualTo(WorkerStatus.ACTIVE);
+    }
+
+    @Test
+    void aPendingSignupIsDecidedInsteadOfDeactivated() {
+        var worker = pendingWorker();
+
+        assertThatExceptionOfType(ApiException.class).isThrownBy(worker::deactivate)
+                .satisfies(e -> assertThat(e.getCode()).isEqualTo("worker_pending"));
+        assertThatExceptionOfType(ApiException.class).isThrownBy(worker::reactivate)
+                .satisfies(e -> assertThat(e.getCode()).isEqualTo("worker_pending"));
+        assertThat(worker.getStatus()).isEqualTo(WorkerStatus.PENDING);
     }
 
     private static Worker pendingWorker() {

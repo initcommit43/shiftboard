@@ -198,6 +198,46 @@ class WorkerIntegrationTests extends IntegrationTest {
     }
 
     @Test
+    void deactivatesAndReactivatesAWorker() {
+        var worker = signUp(agency.signupCode(), TestData.email());
+        var workerId = workerId(worker);
+        expectProblem(post("/api/v1/workers/" + workerId + "/deactivate", dispatcher), 409, "worker_pending");
+        expectProblem(post("/api/v1/workers/" + workerId + "/reactivate", dispatcher), 409, "worker_pending");
+        post("/api/v1/workers/" + workerId + "/approve", dispatcher).expectStatus().isOk();
+
+        // Deactivating twice changes nothing and is reported once.
+        for (var i = 0; i < 2; i++) {
+            post("/api/v1/workers/" + workerId + "/deactivate", dispatcher)
+                    .expectStatus().isOk()
+                    .expectBody().jsonPath("$.status").isEqualTo("INACTIVE");
+        }
+        assertThat(events.all()).containsOnlyOnce(new WorkerDeactivated(agency.id(), workerId));
+        get("/api/v1/me", worker).expectBody().jsonPath("$.worker.status").isEqualTo("INACTIVE");
+        expectProblem(get("/api/v1/worker/shifts", worker), 403, "worker_not_active");
+
+        post("/api/v1/workers/" + workerId + "/reactivate", dispatcher)
+                .expectStatus().isOk()
+                .expectBody().jsonPath("$.status").isEqualTo("ACTIVE");
+        get("/api/v1/worker/shifts", worker).expectStatus().isOk();
+    }
+
+    @Test
+    void onlyTheOwnAgencyDeactivatesAWorker() {
+        var worker = signUp(agency.signupCode(), TestData.email());
+        var workerId = workerId(worker);
+        post("/api/v1/workers/" + workerId + "/approve", dispatcher).expectStatus().isOk();
+        var other = login(data.account(data.agency("Alpen Events"), Role.DISPATCHER), DASHBOARD);
+
+        for (var action : List.of("deactivate", "reactivate")) {
+            expectProblem(post("/api/v1/workers/" + workerId + "/" + action, other), 404, "worker_not_found");
+            expectProblem(post("/api/v1/workers/" + workerId + "/" + action, worker), 403, "forbidden");
+            expectProblem(
+                    post("/api/v1/workers/" + UUID.randomUUID() + "/" + action, dispatcher), 404, "worker_not_found");
+        }
+        assertThat(statusOf(workerId)).isEqualTo("ACTIVE");
+    }
+
+    @Test
     void anUnknownWorkerIsNotFound() {
         var unknown = UUID.randomUUID();
 

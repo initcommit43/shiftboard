@@ -10,6 +10,7 @@ import app.shiftboard.agency.TenantContext;
 import app.shiftboard.identity.UserAccounts;
 import app.shiftboard.system.ApiException;
 import app.shiftboard.worker.WorkerApproved;
+import app.shiftboard.worker.WorkerDeactivated;
 import app.shiftboard.worker.WorkerRejected;
 import app.shiftboard.worker.internal.WorkerController.WorkerPage;
 import app.shiftboard.worker.internal.WorkerController.WorkerResponse;
@@ -56,13 +57,34 @@ class WorkerService {
         return decide(workerId, Worker::reject, WorkerRejected::new);
     }
 
+    /** Takes the worker out of the pool; the assignment module then frees the spots they hold. */
+    @Transactional
+    WorkerResponse deactivate(UUID workerId) {
+        var worker = lock(workerId);
+        if (worker.deactivate()) {
+            events.publishEvent(new WorkerDeactivated(TenantContext.require(), worker.getId()));
+        }
+        return responses(List.of(worker)).getFirst();
+    }
+
+    @Transactional
+    WorkerResponse reactivate(UUID workerId) {
+        var worker = lock(workerId);
+        worker.reactivate();
+        return responses(List.of(worker)).getFirst();
+    }
+
     private WorkerResponse decide(UUID workerId, Consumer<Worker> decision, BiFunction<UUID, UUID, Object> event) {
-        var worker = workers.findByIdForUpdate(workerId)
-                .orElseThrow(() -> new ApiException(
-                        HttpStatus.NOT_FOUND, "worker_not_found", "The agency has no worker with this id."));
+        var worker = lock(workerId);
         decision.accept(worker);
         events.publishEvent(event.apply(TenantContext.require(), worker.getId()));
         return responses(List.of(worker)).getFirst();
+    }
+
+    private Worker lock(UUID workerId) {
+        return workers.findByIdForUpdate(workerId)
+                .orElseThrow(() -> new ApiException(
+                        HttpStatus.NOT_FOUND, "worker_not_found", "The agency has no worker with this id."));
     }
 
     // Emails and qualification names come from their modules in one call each, whatever the number of workers.

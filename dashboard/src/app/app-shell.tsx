@@ -8,6 +8,7 @@ import {
   MessageSquare,
   SlidersHorizontal,
   UserPlus,
+  Users,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -144,6 +145,7 @@ export function AppShell() {
             <NavItem to="/signups" icon={UserPlus} label={t('shell.nav.signups')}>
               <PendingSignupsBadge />
             </NavItem>
+            <NavItem to="/workers" icon={Users} label={t('shell.nav.workers')} />
             <NavItem to="/messages" icon={MessageSquare} label={t('shell.nav.messages')}>
               <UnreadMessagesBadge />
             </NavItem>

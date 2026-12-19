@@ -410,6 +410,71 @@ paths:
         default:
           $ref: "#/components/responses/Problem"
 
+  /workers/{workerId}/deactivate:
+    parameters:
+      - $ref: "#/components/parameters/WorkerId"
+    post:
+      operationId: deactivateWorker
+      tags: [workers]
+      summary: Take a worker out of the pool
+      description: |
+        Sets the worker to `INACTIVE`: they no longer see or claim shifts.
+        They lose their spots, requests and waitlist places on shifts that
+        have not started, are told so, and the spots go to the waitlist.
+        Deactivating twice changes nothing. Dispatchers and admins only.
+
+        Error codes: `forbidden` (403), `worker_not_found` (404),
+        `worker_pending` (409, approve or reject the signup instead).
+      responses:
+        "200":
+          description: The inactive worker.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Worker"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /workers/{workerId}/reactivate:
+    parameters:
+      - $ref: "#/components/parameters/WorkerId"
+    post:
+      operationId: reactivateWorker
+      tags: [workers]
+      summary: Take a worker back into the pool
+      description: |
+        Sets a deactivated or rejected worker to `ACTIVE`. The spots they
+        lost do not come back. Reactivating an active worker changes nothing.
+        Dispatchers and admins only.
+
+        Error codes: `forbidden` (403), `worker_not_found` (404),
+        `worker_pending` (409, approve or reject the signup instead).
+      responses:
+        "200":
+          description: The active worker.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Worker"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+        default:
+          $ref: "#/components/responses/Problem"
+
   /clients:
     get:
       operationId: listClients

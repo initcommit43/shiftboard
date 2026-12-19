@@ -55,6 +55,14 @@ interface AssignmentRepository extends Repository<Assignment, UUID> {
             """)
     List<WaitingPerShift> countWaiting(Collection<UUID> shiftIds, AssignmentStatus status);
 
+    /** The shifts starting after the given time that the worker has an assignment for in one of the statuses. */
+    @Query("""
+            select a.shiftId from Assignment a
+            where a.workerId = :workerId and a.status in :statuses and a.startsAt > :after
+            order by a.startsAt, a.id
+            """)
+    List<UUID> findShiftIdsStartingAfter(UUID workerId, Collection<AssignmentStatus> statuses, Instant after);
+
     // The finders below lock the rows they return, so that two concurrent changes of one claim,
     // such as an approval and a rejection, run one after the other and the second sees the first.
 

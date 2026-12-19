@@ -489,6 +489,10 @@ export function installFakeApi() {
   const api = {
     calls: [] as Call[],
     pending: [lena, jakob, mira],
+    /** The decided workers: active and inactive ones. */
+    pool: [] as Worker[],
+    /** Fails the list of workers while true. */
+    failWorkers: false,
     clients: [hafenhalle, nordlicht],
     qualifications: [service, forklift],
     shifts: [warehouse, gala, inventory],
@@ -1309,7 +1313,11 @@ data: ${JSON.stringify(ConversationEventToJSON(notice))}
       return problem(403, 'forbidden')
     }
     if (route === 'GET /workers') {
-      return page(url, api.pending, WorkerToJSON)
+      if (api.failWorkers) {
+        return problem(500, 'internal_error')
+      }
+      const status = url.searchParams.get('status')
+      return page(url, [...api.pending, ...api.pool].filter((it) => !status || it.status === status), WorkerToJSON)
     }
     if (route === 'GET /clients') {
       return page(url, api.clients, ClientToJSON)
@@ -1446,6 +1454,19 @@ data: ${JSON.stringify(ConversationEventToJSON(notice))}
       const published = { ...draft, status: ShiftStatus.PUBLISHED }
       api.shifts = api.shifts.map((it) => (it === draft ? published : it))
       return json(shiftToJSON(published))
+    }
+    const poolChange = /^POST \/workers\/([^/]+)\/(deactivate|reactivate)$/.exec(route)
+    if (poolChange) {
+      const found = api.pool.find((it) => it.id === poolChange[1])
+      if (!found) {
+        return problem(404, 'worker_not_found')
+      }
+      const changed = {
+        ...found,
+        status: poolChange[2] === 'deactivate' ? WorkerStatus.INACTIVE : WorkerStatus.ACTIVE,
+      }
+      api.pool = api.pool.map((it) => (it === found ? changed : it))
+      return json(WorkerToJSON(changed))
     }
     const decision = /^POST \/workers\/([^/]+)\/(approve|reject)$/.exec(route)
     if (decision) {
