@@ -18,7 +18,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 
-import { ClientPortalGate } from './client-portal-gate'
+import { AddClient } from './client-dialog'
 import { useClients } from './queries'
 
 export function ClientsPage() {
@@ -26,10 +26,8 @@ export function ClientsPage() {
 
   return (
     <div className="space-y-8">
-      <PageHeader title={t('clients.title')} description={t('clients.description')} />
-      <ClientPortalGate>
-        <ClientList />
-      </ClientPortalGate>
+      <PageHeader title={t('clients.title')} description={t('clients.description')} action={<AddClient />} />
+      <ClientList />
     </div>
   )
 }
@@ -134,8 +132,8 @@ function ClientRow({ client }: { client: Client }) {
       <TableCell>
         <div className="flex justify-end">
           <Button asChild variant="ghost" size="sm">
-            <Link to={`/clients/${client.id}`} aria-label={t('clients.accessNamed', { name: client.name })}>
-              {t('clients.access')}
+            <Link to={`/clients/${client.id}`} aria-label={t('clients.openNamed', { name: client.name })}>
+              {t('clients.open')}
               <ChevronRight aria-hidden />
             </Link>
           </Button>

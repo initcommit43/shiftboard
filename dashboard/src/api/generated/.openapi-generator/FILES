@@ -30,6 +30,7 @@ models/CancelCause.ts
 models/CancelledBy.ts
 models/Client.ts
 models/ClientPage.ts
+models/ClientRequest.ts
 models/ClientSetupInfo.ts
 models/ClientSetupRequest.ts
 models/ClientShift.ts
@@ -56,6 +57,7 @@ models/HoursRequest.ts
 models/HoursShift.ts
 models/HoursStatus.ts
 models/Location.ts
+models/LocationRequest.ts
 models/LoginRequest.ts
 models/Message.ts
 models/MessagePage.ts

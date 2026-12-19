@@ -2,19 +2,19 @@ import { ArrowLeft, KeyRound, SearchX, TriangleAlert } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 
-import { ApiError } from '@/api/errors'
 import type { Client } from '@/api/generated'
 import { PageHeader } from '@/components/page-header'
 import { StateCard } from '@/components/state-card'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 
-import { ClientPortalGate } from './client-portal-gate'
+import { RenameClient } from './client-dialog'
+import { ClientLocations } from './client-locations'
 import { ClientUserTable, ClientUserTableSkeleton } from './client-user-table'
 import { InviteClientUser } from './invite-client-user'
-import { useClient, useClientUsers } from './queries'
+import { useClient, useClientPortalOn, useClientUsers } from './queries'
 
-/** A client and the people there who have access to the portal. */
+/** A client, its locations and, with the client portal on, the people there who have access to it. */
 export function ClientPage() {
   const { t } = useTranslation()
 
@@ -27,18 +27,16 @@ export function ClientPage() {
         <ArrowLeft aria-hidden className="size-4" />
         {t('clients.back')}
       </Link>
-      <ClientPortalGate>
-        <ClientAccess />
-      </ClientPortalGate>
+      <ClientDetails />
     </div>
   )
 }
 
-function ClientAccess() {
+function ClientDetails() {
   const { clientId = '' } = useParams()
   const { t } = useTranslation()
   const client = useClient(clientId)
-  const users = useClientUsers(clientId)
+  const portalOn = useClientPortalOn()
 
   if (client.isPending) {
     return (
@@ -53,11 +51,11 @@ function ClientAccess() {
   }
 
   if (client.isError) {
-    return <LoadError retrying={client.isFetching} onRetry={() => void client.refetch()} />
+    return <LoadError of="clients" retrying={client.isFetching} onRetry={() => void client.refetch()} />
   }
 
   const found = client.data
-  if (found === null || (users.error instanceof ApiError && users.error.code === 'client_not_found')) {
+  if (found === null) {
     return (
       <StateCard
         icon={<SearchX />}
@@ -69,25 +67,43 @@ function ClientAccess() {
 
   return (
     <>
-      <PageHeader
-        title={found.name}
-        description={t('clients.users.description', { client: found.name })}
-        action={<InviteClientUser clientId={clientId} clientName={found.name} />}
-      />
-      <Users client={found} users={users} />
+      <PageHeader title={found.name} action={<RenameClient client={found} />} />
+      <ClientLocations client={found} />
+      {portalOn && <ClientAccess client={found} />}
     </>
   )
 }
 
-function Users({ client, users }: { client: Client; users: ReturnType<typeof useClientUsers> }) {
+/** The people at the client who have access to the portal. */
+function ClientAccess({ client }: { client: Client }) {
   const { t } = useTranslation()
+
+  return (
+    <section aria-labelledby="client-access" className="space-y-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="max-w-2xl space-y-1">
+          <h2 id="client-access" className="type-heading-sm">
+            {t('clients.users.title')}
+          </h2>
+          <p className="text-ink-secondary">{t('clients.users.description', { client: client.name })}</p>
+        </div>
+        <InviteClientUser clientId={client.id} clientName={client.name} />
+      </div>
+      <Users client={client} />
+    </section>
+  )
+}
+
+function Users({ client }: { client: Client }) {
+  const { t } = useTranslation()
+  const users = useClientUsers(client.id)
 
   if (users.isPending) {
     return <ClientUserTableSkeleton />
   }
 
   if (users.isError) {
-    return <LoadError retrying={users.isFetching} onRetry={() => void users.refetch()} />
+    return <LoadError of="clients.users" retrying={users.isFetching} onRetry={() => void users.refetch()} />
   }
 
   if (users.data.length === 0) {
@@ -103,14 +119,22 @@ function Users({ client, users }: { client: Client; users: ReturnType<typeof use
   return <ClientUserTable clientId={client.id} users={users.data} />
 }
 
-function LoadError({ retrying, onRetry }: { retrying: boolean; onRetry: () => void }) {
+function LoadError({
+  of,
+  retrying,
+  onRetry,
+}: {
+  of: 'clients' | 'clients.users'
+  retrying: boolean
+  onRetry: () => void
+}) {
   const { t } = useTranslation()
 
   return (
     <StateCard
       icon={<TriangleAlert className="text-danger-text" />}
-      title={t('clients.users.error.title')}
-      description={t('clients.users.error.description')}
+      title={t(`${of}.error.title`)}
+      description={t(`${of}.error.description`)}
       action={
         <Button variant="outline" disabled={retrying} onClick={onRetry}>
           {t('clients.error.retry')}
