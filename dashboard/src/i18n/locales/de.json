@@ -19,7 +19,8 @@
       "clients": "Kunden",
       "staffRequests": "Anfragen",
       "openStaffRequests_one": "{{count}} offene Anfrage",
-      "openStaffRequests_other": "{{count}} offene Anfragen"
+      "openStaffRequests_other": "{{count}} offene Anfragen",
+      "workers": "Mitarbeiter:innen"
     },
     "theme": {
       "toLight": "Zum hellen Design wechseln",
@@ -272,7 +273,8 @@
     "account_deactivated": "Dein Zugang wurde beendet. Wenn du wieder Zugang brauchst, wende dich an die Agentur.",
     "setup_code_invalid": "Dieser Link ist ungültig, abgelaufen oder wurde schon verwendet. Bitte die Agentur um einen neuen.",
     "staff_request_not_found": "Diese Anfrage gibt es nicht mehr. Die Liste wurde aktualisiert.",
-    "staff_request_not_open": "Diese Anfrage wurde schon bearbeitet oder zurückgezogen. Die Liste wurde aktualisiert."
+    "staff_request_not_open": "Diese Anfrage wurde schon bearbeitet oder zurückgezogen. Die Liste wurde aktualisiert.",
+    "worker_pending": "Über diese Anmeldung wurde noch nicht entschieden. Du findest sie unter „Anmeldungen“."
   },
   "hours": {
     "amount": "{{hours}} Std.",
@@ -1017,5 +1019,62 @@
       "description": "Diese Anfrage ist nicht mehr offen: Sie wurde schon als Schicht angelegt, abgelehnt oder vom Kunden zurückgezogen."
     },
     "back": "Zu den Anfragen"
+  },
+  "workers": {
+    "title": "Mitarbeiter:innen",
+    "loading": "Mitarbeiter:innen werden geladen …",
+    "descriptions": {
+      "ACTIVE": "Wer Schichten sehen und anfragen kann.",
+      "INACTIVE": "Wer abgelehnt oder deaktiviert wurde und keine Schichten sieht."
+    },
+    "tabs": {
+      "label": "Status",
+      "ACTIVE": "Aktiv",
+      "INACTIVE": "Inaktiv"
+    },
+    "columns": {
+      "name": "Name",
+      "email": "E-Mail",
+      "phone": "Telefon",
+      "qualifications": "Qualifikationen",
+      "actions": "Aktionen"
+    },
+    "count": {
+      "ACTIVE_one": "{{count}} aktive Person",
+      "ACTIVE_other": "{{count}} aktive Personen",
+      "INACTIVE_one": "{{count}} inaktive Person",
+      "INACTIVE_other": "{{count}} inaktive Personen"
+    },
+    "empty": {
+      "ACTIVE": {
+        "title": "Niemand ist aktiv",
+        "description": "Gib neue Registrierungen unter „Anmeldungen“ frei."
+      },
+      "INACTIVE": {
+        "title": "Niemand ist inaktiv",
+        "description": "Wen du ablehnst oder deaktivierst, findest du hier wieder."
+      }
+    },
+    "error": {
+      "title": "Mitarbeiter:innen konnten nicht geladen werden",
+      "description": "Bitte versuche es noch einmal. Wenn das Problem bleibt, lade die Seite neu.",
+      "retry": "Erneut versuchen"
+    },
+    "deactivate": {
+      "action": "Deaktivieren",
+      "actionNamed": "{{name}} deaktivieren",
+      "title": "{{name}} deaktivieren?",
+      "description": "{{name}} sieht keine Schichten mehr und verliert alle Plätze, Anfragen und Wartelistenplätze bei Schichten, die noch nicht begonnen haben. Freie Plätze gehen an die Warteliste. Beim Aktivieren kommen sie nicht zurück.",
+      "keep": "Abbrechen",
+      "confirm": "Deaktivieren",
+      "done": "{{name}} ist deaktiviert",
+      "doneDescription": "Plätze bei kommenden Schichten sind wieder frei."
+    },
+    "reactivate": {
+      "action": "Aktivieren",
+      "actionNamed": "{{name}} wieder aktivieren",
+      "done": "{{name}} ist wieder aktiv",
+      "doneDescription": "Die Person sieht wieder offene Schichten."
+    }
   }
 }

@@ -19,7 +19,8 @@
       "clients": "Clients",
       "staffRequests": "Requests",
       "openStaffRequests_one": "{{count}} open request",
-      "openStaffRequests_other": "{{count}} open requests"
+      "openStaffRequests_other": "{{count}} open requests",
+      "workers": "Workers"
     },
     "theme": {
       "toLight": "Switch to light theme",
@@ -272,7 +273,8 @@
     "account_deactivated": "Your access has been ended. If you need access again, please contact the agency.",
     "setup_code_invalid": "This link is invalid, has expired or was already used. Please ask the agency for a new one.",
     "staff_request_not_found": "This request no longer exists. The list has been updated.",
-    "staff_request_not_open": "This request has already been handled or withdrawn. The list has been updated."
+    "staff_request_not_open": "This request has already been handled or withdrawn. The list has been updated.",
+    "worker_pending": "This signup hasn't been decided yet. You'll find it under Signups."
   },
   "hours": {
     "amount": "{{hours}} h",
@@ -1017,5 +1019,62 @@
       "description": "This request is no longer open: it was already turned into a shift, declined or withdrawn by the client."
     },
     "back": "Back to requests"
+  },
+  "workers": {
+    "title": "Workers",
+    "loading": "Loading workers …",
+    "descriptions": {
+      "ACTIVE": "Who can see and request shifts.",
+      "INACTIVE": "Who was rejected or deactivated and doesn't see any shifts."
+    },
+    "tabs": {
+      "label": "Status",
+      "ACTIVE": "Active",
+      "INACTIVE": "Inactive"
+    },
+    "columns": {
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone",
+      "qualifications": "Qualifications",
+      "actions": "Actions"
+    },
+    "count": {
+      "ACTIVE_one": "{{count}} active worker",
+      "ACTIVE_other": "{{count}} active workers",
+      "INACTIVE_one": "{{count}} inactive worker",
+      "INACTIVE_other": "{{count}} inactive workers"
+    },
+    "empty": {
+      "ACTIVE": {
+        "title": "No one is active",
+        "description": "Approve new registrations under Signups."
+      },
+      "INACTIVE": {
+        "title": "No one is inactive",
+        "description": "Workers you reject or deactivate show up here."
+      }
+    },
+    "error": {
+      "title": "Workers couldn't be loaded",
+      "description": "Please try again. If the problem persists, reload the page.",
+      "retry": "Try again"
+    },
+    "deactivate": {
+      "action": "Deactivate",
+      "actionNamed": "Deactivate {{name}}",
+      "title": "Deactivate {{name}}?",
+      "description": "{{name}} no longer sees any shifts and loses all spots, requests and waitlist places on shifts that haven't started. Free spots go to the waitlist. Reactivating doesn't bring them back.",
+      "keep": "Cancel",
+      "confirm": "Deactivate",
+      "done": "{{name}} is deactivated",
+      "doneDescription": "Their spots on upcoming shifts are free again."
+    },
+    "reactivate": {
+      "action": "Activate",
+      "actionNamed": "Reactivate {{name}}",
+      "done": "{{name}} is active again",
+      "doneDescription": "They see open shifts again."
+    }
   }
 }
