@@ -23,6 +23,7 @@ import { SignupsPage } from '@/features/signups/signups-page'
 import { StaffRequestsPage } from '@/features/staff-requests/staff-requests-page'
 import { EditTemplatePage } from '@/features/templates/edit-template-page'
 import { TemplatesPage } from '@/features/templates/templates-page'
+import { WorkersPage } from '@/features/workers/workers-page'
 
 import { AppShell } from './app-shell'
 import { NotFoundPage } from './not-found-page'
@@ -64,6 +65,7 @@ export const routes: RouteObject[] = [
           { path: 'templates/:templateId', element: <EditTemplatePage /> },
           { path: 'hours', element: <HoursPage /> },
           { path: 'signups', element: <SignupsPage /> },
+          { path: 'workers', element: <WorkersPage /> },
           { path: 'messages', element: <MessagesPage /> },
           { path: 'messages/:conversationId', element: <MessagesPage /> },
           { path: 'staff-requests', element: <StaffRequestsPage /> },

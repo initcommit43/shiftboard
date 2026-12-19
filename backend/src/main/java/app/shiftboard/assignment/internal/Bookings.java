@@ -175,6 +175,32 @@ class Bookings {
     }
 
     /**
+     * Takes a worker who left the pool off the shift: a spot they hold is freed, a place in line
+     * is deleted. Does nothing when they have neither by now, so it can be repeated.
+     */
+    void withdraw(UUID shiftId, UUID workerId) {
+        ConflictRetry.run(() -> transactions.execute(_ -> {
+            var found = assignments.findForUpdateByShiftIdAndWorkerId(shiftId, workerId)
+                    .filter(assignment -> AssignmentStatus.OPEN.contains(assignment.getStatus()));
+            if (found.isEmpty()) {
+                return null;
+            }
+            var assignment = found.get();
+            if (assignment.waiting()) {
+                assignments.delete(assignment);
+                events.publishEvent(new WaitlistEntryRemoved(
+                        TenantContext.require(), assignment.getId(), shiftId, workerId,
+                        WaitlistEntryRemoved.Cause.REMOVED));
+                return null;
+            }
+            assignment.remove(null, Instant.now());
+            return free(assignment, new AssignmentCancelled(
+                    TenantContext.require(), assignment.getId(), shiftId, workerId,
+                    AssignmentCancelled.Cause.REMOVED));
+        }), ConflictRetry::busy);
+    }
+
+    /**
      * Follows a change of the shift, inside the transaction that wrote it. At a new time, every
      * worker who holds a spot is booked for it (ADR 0026); one who would overlap another shift
      * they hold rejects the whole change. The waitlist moves without a check: whoever overlaps by

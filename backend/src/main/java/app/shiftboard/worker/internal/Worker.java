@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
+import app.shiftboard.system.ApiException;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -20,6 +21,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.TenantId;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.hibernate.annotations.UuidGenerator;
+import org.springframework.http.HttpStatus;
 
 /**
  * A person in an agency's pool. Signs up as pending; the agency then approves or rejects.
@@ -82,6 +84,30 @@ class Worker {
 
     void reject() {
         decide(WorkerStatus.INACTIVE);
+    }
+
+    /**
+     * Takes the worker out of the pool.
+     *
+     * @return whether that changed anything; an inactive worker stays as they are
+     */
+    boolean deactivate() {
+        return change(WorkerStatus.INACTIVE);
+    }
+
+    /** Takes a deactivated or rejected worker back into the pool. */
+    void reactivate() {
+        change(WorkerStatus.ACTIVE);
+    }
+
+    private boolean change(WorkerStatus target) {
+        if (status == WorkerStatus.PENDING) {
+            throw new ApiException(
+                    HttpStatus.CONFLICT, "worker_pending", "The signup of this worker has not been decided yet.");
+        }
+        var changed = status != target;
+        status = target;
+        return changed;
     }
 
     private void decide(WorkerStatus decision) {

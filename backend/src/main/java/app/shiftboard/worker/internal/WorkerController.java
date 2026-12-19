@@ -46,6 +46,16 @@ class WorkerController {
         return workerService.reject(workerId);
     }
 
+    @PostMapping("/{workerId}/deactivate")
+    WorkerResponse deactivate(@PathVariable UUID workerId) {
+        return workerService.deactivate(workerId);
+    }
+
+    @PostMapping("/{workerId}/reactivate")
+    WorkerResponse reactivate(@PathVariable UUID workerId) {
+        return workerService.reactivate(workerId);
+    }
+
     record WorkerResponse(
             UUID id,
             String firstName,
