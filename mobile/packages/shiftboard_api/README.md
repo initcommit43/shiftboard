@@ -102,8 +102,12 @@ Class | Method | HTTP request | Description
 [*ClientUsersApi*](doc/ClientUsersApi.md) | [**inviteClientUser**](doc/ClientUsersApi.md#inviteclientuser) | **POST** /clients/{clientId}/users | Give someone at the client access to the portal
 [*ClientUsersApi*](doc/ClientUsersApi.md) | [**listClientUsers**](doc/ClientUsersApi.md#listclientusers) | **GET** /clients/{clientId}/users | The portal users of a client
 [*ClientUsersApi*](doc/ClientUsersApi.md) | [**renewClientUserSetupLink**](doc/ClientUsersApi.md#renewclientusersetuplink) | **POST** /clients/{clientId}/users/{userId}/setup-link | Create a new setup code for a user who hasn&#39;t set a password
+[*ClientsApi*](doc/ClientsApi.md) | [**createClient**](doc/ClientsApi.md#createclient) | **POST** /clients | Add a client
+[*ClientsApi*](doc/ClientsApi.md) | [**createLocation**](doc/ClientsApi.md#createlocation) | **POST** /clients/{clientId}/locations | Add a location to a client
 [*ClientsApi*](doc/ClientsApi.md) | [**listClients**](doc/ClientsApi.md#listclients) | **GET** /clients | List the agency&#39;s clients with their locations
 [*ClientsApi*](doc/ClientsApi.md) | [**listQualifications**](doc/ClientsApi.md#listqualifications) | **GET** /qualifications | List the agency&#39;s qualifications
+[*ClientsApi*](doc/ClientsApi.md) | [**updateClient**](doc/ClientsApi.md#updateclient) | **PUT** /clients/{clientId} | Rename a client
+[*ClientsApi*](doc/ClientsApi.md) | [**updateLocation**](doc/ClientsApi.md#updatelocation) | **PUT** /clients/{clientId}/locations/{locationId} | Change a location
 [*HoursApi*](doc/HoursApi.md) | [**approveHours**](doc/HoursApi.md#approvehours) | **PUT** /shifts/{shiftId}/assignments/{assignmentId}/hours | Approve the hours a worker worked
 [*HoursApi*](doc/HoursApi.md) | [**checkIn**](doc/HoursApi.md#checkin) | **POST** /worker/shifts/{shiftId}/check-in | Check in on arrival
 [*HoursApi*](doc/HoursApi.md) | [**checkOut**](doc/HoursApi.md#checkout) | **POST** /worker/shifts/{shiftId}/check-out | Check out when leaving
@@ -171,6 +175,7 @@ Class | Method | HTTP request | Description
  - [CancelledBy](doc/CancelledBy.md)
  - [Client](doc/Client.md)
  - [ClientPage](doc/ClientPage.md)
+ - [ClientRequest](doc/ClientRequest.md)
  - [ClientSetupInfo](doc/ClientSetupInfo.md)
  - [ClientSetupRequest](doc/ClientSetupRequest.md)
  - [ClientShift](doc/ClientShift.md)
@@ -197,6 +202,7 @@ Class | Method | HTTP request | Description
  - [HoursShift](doc/HoursShift.md)
  - [HoursStatus](doc/HoursStatus.md)
  - [Location](doc/Location.md)
+ - [LocationRequest](doc/LocationRequest.md)
  - [LoginRequest](doc/LoginRequest.md)
  - [Message](doc/Message.md)
  - [MessagePage](doc/MessagePage.md)

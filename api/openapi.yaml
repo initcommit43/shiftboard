@@ -436,6 +436,165 @@ paths:
           $ref: "#/components/responses/Problem"
         default:
           $ref: "#/components/responses/Problem"
+    post:
+      operationId: createClient
+      tags: [clients]
+      summary: Add a client
+      description: |
+        The client starts without locations; a shift needs one. Dispatchers and admins only.
+
+        Field error codes: `required`, `invalid_length` (`name`).
+
+        Error codes: `validation_failed` (400, with `errors`),
+        `forbidden` (403), `client_name_taken` (409).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClientRequest"
+      responses:
+        "201":
+          description: The new client.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Client"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /clients/{clientId}:
+    parameters:
+      - $ref: "#/components/parameters/ClientId"
+    put:
+      operationId: updateClient
+      tags: [clients]
+      summary: Rename a client
+      description: |
+        The new name shows on all of their shifts, past ones included. Dispatchers and admins only.
+
+        Field error codes: `required`, `invalid_length` (`name`).
+
+        Error codes: `validation_failed` (400, with `errors`),
+        `forbidden` (403), `client_not_found` (404),
+        `client_name_taken` (409).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClientRequest"
+      responses:
+        "200":
+          description: The changed client.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Client"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /clients/{clientId}/locations:
+    parameters:
+      - $ref: "#/components/parameters/ClientId"
+    post:
+      operationId: createLocation
+      tags: [clients]
+      summary: Add a location to a client
+      description: |
+        A place where shifts of the client can take place. Dispatchers and admins only.
+
+        Field error codes: `required`, `invalid_length` (`name`, `address`).
+
+        Error codes: `validation_failed` (400, with `errors`),
+        `forbidden` (403), `client_not_found` (404),
+        `location_name_taken` (409, the client has a location with this name).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LocationRequest"
+      responses:
+        "201":
+          description: The new location.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Location"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /clients/{clientId}/locations/{locationId}:
+    parameters:
+      - $ref: "#/components/parameters/ClientId"
+      - $ref: "#/components/parameters/LocationId"
+    put:
+      operationId: updateLocation
+      tags: [clients]
+      summary: Change a location
+      description: |
+        The change shows on all shifts at this location, past ones included.
+        Workers on those shifts are not notified. Dispatchers and admins only.
+
+        Field error codes: `required`, `invalid_length` (`name`, `address`).
+
+        Error codes: `validation_failed` (400, with `errors`),
+        `forbidden` (403), `location_not_found` (404),
+        `location_name_taken` (409, the client has a location with this name).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LocationRequest"
+      responses:
+        "200":
+          description: The changed location.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Location"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+        default:
+          $ref: "#/components/responses/Problem"
 
   /clients/{clientId}/users:
     parameters:
@@ -2507,6 +2666,13 @@ components:
       schema:
         type: string
         format: uuid
+    LocationId:
+      name: locationId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
     ClientUserId:
       name: userId
       in: path
@@ -3216,6 +3382,31 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Location"
+
+    ClientRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: Unique within the agency.
+
+    LocationRequest:
+      type: object
+      required: [name, address]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: Unique within the client.
+        address:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: Postal address in one line.
 
     ClientPage:
       type: object

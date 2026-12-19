@@ -14,10 +14,30 @@
 
 import * as runtime from '../runtime';
 import {
+    type Client,
+    ClientFromJSON,
+    ClientToJSON,
+} from '../models/Client';
+import {
     type ClientPage,
     ClientPageFromJSON,
     ClientPageToJSON,
 } from '../models/ClientPage';
+import {
+    type ClientRequest,
+    ClientRequestFromJSON,
+    ClientRequestToJSON,
+} from '../models/ClientRequest';
+import {
+    type Location,
+    LocationFromJSON,
+    LocationToJSON,
+} from '../models/Location';
+import {
+    type LocationRequest,
+    LocationRequestFromJSON,
+    LocationRequestToJSON,
+} from '../models/LocationRequest';
 import {
     type Problem,
     ProblemFromJSON,
@@ -28,6 +48,24 @@ import {
     QualificationPageFromJSON,
     QualificationPageToJSON,
 } from '../models/QualificationPage';
+
+export interface CreateClientRequest {
+    /**
+     * 
+     */
+    clientRequest: ClientRequest;
+}
+
+export interface CreateLocationRequest {
+    /**
+     * 
+     */
+    clientId: string;
+    /**
+     * 
+     */
+    locationRequest: LocationRequest;
+}
 
 export interface ListClientsRequest {
     /**
@@ -51,10 +89,158 @@ export interface ListQualificationsRequest {
     size?: number;
 }
 
+export interface UpdateClientRequest {
+    /**
+     * 
+     */
+    clientId: string;
+    /**
+     * 
+     */
+    clientRequest: ClientRequest;
+}
+
+export interface UpdateLocationRequest {
+    /**
+     * 
+     */
+    clientId: string;
+    /**
+     * 
+     */
+    locationId: string;
+    /**
+     * 
+     */
+    locationRequest: LocationRequest;
+}
+
 /**
  * 
  */
 export class ClientsApi extends runtime.BaseAPI {
+
+    /**
+     * Creates request options for createClient without sending the request
+     */
+    async createClientRequestOpts(requestParameters: CreateClientRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['clientRequest'] == null) {
+            throw new runtime.RequiredError(
+                'clientRequest',
+                'Required parameter "clientRequest" was null or undefined when calling createClient().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/clients`;
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: ClientRequestToJSON(requestParameters['clientRequest']),
+        };
+    }
+
+    /**
+     * The client starts without locations; a shift needs one. Dispatchers and admins only.  Field error codes: `required`, `invalid_length` (`name`).  Error codes: `validation_failed` (400, with `errors`), `forbidden` (403), `client_name_taken` (409). 
+     * Add a client
+     */
+    async createClientRaw(requestParameters: CreateClientRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Client>> {
+        const requestOptions = await this.createClientRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => ClientFromJSON(jsonValue));
+    }
+
+    /**
+     * The client starts without locations; a shift needs one. Dispatchers and admins only.  Field error codes: `required`, `invalid_length` (`name`).  Error codes: `validation_failed` (400, with `errors`), `forbidden` (403), `client_name_taken` (409). 
+     * Add a client
+     */
+    async createClient(requestParameters: CreateClientRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Client> {
+        const response = await this.createClientRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for createLocation without sending the request
+     */
+    async createLocationRequestOpts(requestParameters: CreateLocationRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['clientId'] == null) {
+            throw new runtime.RequiredError(
+                'clientId',
+                'Required parameter "clientId" was null or undefined when calling createLocation().'
+            );
+        }
+
+        if (requestParameters['locationRequest'] == null) {
+            throw new runtime.RequiredError(
+                'locationRequest',
+                'Required parameter "locationRequest" was null or undefined when calling createLocation().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/clients/{clientId}/locations`;
+        urlPath = urlPath.replace('{clientId}', encodeURIComponent(String(requestParameters['clientId'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: LocationRequestToJSON(requestParameters['locationRequest']),
+        };
+    }
+
+    /**
+     * A place where shifts of the client can take place. Dispatchers and admins only.  Field error codes: `required`, `invalid_length` (`name`, `address`).  Error codes: `validation_failed` (400, with `errors`), `forbidden` (403), `client_not_found` (404), `location_name_taken` (409, the client has a location with this name). 
+     * Add a location to a client
+     */
+    async createLocationRaw(requestParameters: CreateLocationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Location>> {
+        const requestOptions = await this.createLocationRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => LocationFromJSON(jsonValue));
+    }
+
+    /**
+     * A place where shifts of the client can take place. Dispatchers and admins only.  Field error codes: `required`, `invalid_length` (`name`, `address`).  Error codes: `validation_failed` (400, with `errors`), `forbidden` (403), `client_not_found` (404), `location_name_taken` (409, the client has a location with this name). 
+     * Add a location to a client
+     */
+    async createLocation(requestParameters: CreateLocationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Location> {
+        const response = await this.createLocationRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
 
     /**
      * Creates request options for listClients without sending the request
@@ -163,6 +349,144 @@ export class ClientsApi extends runtime.BaseAPI {
      */
     async listQualifications(requestParameters: ListQualificationsRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<QualificationPage> {
         const response = await this.listQualificationsRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for updateClient without sending the request
+     */
+    async updateClientRequestOpts(requestParameters: UpdateClientRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['clientId'] == null) {
+            throw new runtime.RequiredError(
+                'clientId',
+                'Required parameter "clientId" was null or undefined when calling updateClient().'
+            );
+        }
+
+        if (requestParameters['clientRequest'] == null) {
+            throw new runtime.RequiredError(
+                'clientRequest',
+                'Required parameter "clientRequest" was null or undefined when calling updateClient().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/clients/{clientId}`;
+        urlPath = urlPath.replace('{clientId}', encodeURIComponent(String(requestParameters['clientId'])));
+
+        return {
+            path: urlPath,
+            method: 'PUT',
+            headers: headerParameters,
+            query: queryParameters,
+            body: ClientRequestToJSON(requestParameters['clientRequest']),
+        };
+    }
+
+    /**
+     * The new name shows on all of their shifts, past ones included. Dispatchers and admins only.  Field error codes: `required`, `invalid_length` (`name`).  Error codes: `validation_failed` (400, with `errors`), `forbidden` (403), `client_not_found` (404), `client_name_taken` (409). 
+     * Rename a client
+     */
+    async updateClientRaw(requestParameters: UpdateClientRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Client>> {
+        const requestOptions = await this.updateClientRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => ClientFromJSON(jsonValue));
+    }
+
+    /**
+     * The new name shows on all of their shifts, past ones included. Dispatchers and admins only.  Field error codes: `required`, `invalid_length` (`name`).  Error codes: `validation_failed` (400, with `errors`), `forbidden` (403), `client_not_found` (404), `client_name_taken` (409). 
+     * Rename a client
+     */
+    async updateClient(requestParameters: UpdateClientRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Client> {
+        const response = await this.updateClientRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for updateLocation without sending the request
+     */
+    async updateLocationRequestOpts(requestParameters: UpdateLocationRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['clientId'] == null) {
+            throw new runtime.RequiredError(
+                'clientId',
+                'Required parameter "clientId" was null or undefined when calling updateLocation().'
+            );
+        }
+
+        if (requestParameters['locationId'] == null) {
+            throw new runtime.RequiredError(
+                'locationId',
+                'Required parameter "locationId" was null or undefined when calling updateLocation().'
+            );
+        }
+
+        if (requestParameters['locationRequest'] == null) {
+            throw new runtime.RequiredError(
+                'locationRequest',
+                'Required parameter "locationRequest" was null or undefined when calling updateLocation().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/clients/{clientId}/locations/{locationId}`;
+        urlPath = urlPath.replace('{clientId}', encodeURIComponent(String(requestParameters['clientId'])));
+        urlPath = urlPath.replace('{locationId}', encodeURIComponent(String(requestParameters['locationId'])));
+
+        return {
+            path: urlPath,
+            method: 'PUT',
+            headers: headerParameters,
+            query: queryParameters,
+            body: LocationRequestToJSON(requestParameters['locationRequest']),
+        };
+    }
+
+    /**
+     * The change shows on all shifts at this location, past ones included. Workers on those shifts are not notified. Dispatchers and admins only.  Field error codes: `required`, `invalid_length` (`name`, `address`).  Error codes: `validation_failed` (400, with `errors`), `forbidden` (403), `location_not_found` (404), `location_name_taken` (409, the client has a location with this name). 
+     * Change a location
+     */
+    async updateLocationRaw(requestParameters: UpdateLocationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Location>> {
+        const requestOptions = await this.updateLocationRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => LocationFromJSON(jsonValue));
+    }
+
+    /**
+     * The change shows on all shifts at this location, past ones included. Workers on those shifts are not notified. Dispatchers and admins only.  Field error codes: `required`, `invalid_length` (`name`, `address`).  Error codes: `validation_failed` (400, with `errors`), `forbidden` (403), `location_not_found` (404), `location_name_taken` (409, the client has a location with this name). 
+     * Change a location
+     */
+    async updateLocation(requestParameters: UpdateLocationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Location> {
+        const response = await this.updateLocationRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
