@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -13,6 +14,7 @@ import app.shiftboard.agency.TenantContext;
 import app.shiftboard.assignment.Assignments;
 import app.shiftboard.identity.UserAccounts;
 import app.shiftboard.identity.WorkerProfileProvider;
+import app.shiftboard.messaging.Messages;
 import app.shiftboard.messaging.internal.MessagingController.BroadcastResult;
 import app.shiftboard.messaging.internal.MessagingController.ConversationPage;
 import app.shiftboard.messaging.internal.MessagingController.ConversationResponse;
@@ -38,7 +40,7 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
  * message.
  */
 @Service
-class MessagingService {
+class MessagingService implements Messages {
 
     private static final Sort NEWEST_FIRST = Sort.by(Sort.Direction.DESC, "createdAt", "id");
 
@@ -75,6 +77,12 @@ class MessagingService {
         this.userAccounts = userAccounts;
         this.assignments = assignments;
         this.streams = streams;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<String> text(UUID messageId) {
+        return messages.findById(messageId).map(Message::getBody);
     }
 
     // --- the worker's side ----------------------------------------------------------------

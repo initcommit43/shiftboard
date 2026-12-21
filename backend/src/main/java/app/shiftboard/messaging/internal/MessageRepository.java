@@ -3,6 +3,7 @@ package app.shiftboard.messaging.internal;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.domain.Page;
@@ -12,6 +13,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 
 interface MessageRepository extends Repository<Message, UUID> {
+
+    Optional<Message> findById(UUID id);
 
     Message saveAndFlush(Message message);
 

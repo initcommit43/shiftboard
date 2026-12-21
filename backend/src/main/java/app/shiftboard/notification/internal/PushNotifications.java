@@ -18,6 +18,7 @@ import app.shiftboard.assignment.WaitlistEntryRemoved;
 import app.shiftboard.assignment.WaitlistMovedUp;
 import app.shiftboard.assignment.WaitlistSpotFree;
 import app.shiftboard.messaging.MessageSent;
+import app.shiftboard.messaging.Messages;
 import app.shiftboard.notification.internal.PushSender.PushMessage;
 import app.shiftboard.shift.ShiftDetails;
 import app.shiftboard.shift.ShiftPublished;
@@ -51,11 +52,15 @@ class PushNotifications {
 
     private final Agencies agencies;
 
-    PushNotifications(PushService push, Shifts shifts, Workers workers, Agencies agencies) {
+    private final Messages messages;
+
+    PushNotifications(
+            PushService push, Shifts shifts, Workers workers, Agencies agencies, Messages messages) {
         this.push = push;
         this.shifts = shifts;
         this.workers = workers;
         this.agencies = agencies;
+        this.messages = messages;
     }
 
     /** A new shift goes to every active worker who has not paused new-shift notifications (S3-7). */
@@ -143,15 +148,15 @@ class PushNotifications {
         if (sent.fromWorker()) {
             return;
         }
-        inAgency(sent.agencyId(), () -> {
+        inAgency(sent.agencyId(), () -> messages.text(sent.messageId()).ifPresent(text -> {
             var data = new HashMap<String, String>();
             data.put("type", sent.broadcast() ? "BROADCAST" : "MESSAGE");
             if (sent.shiftId() != null) {
                 data.put("shiftId", sent.shiftId().toString());
             }
             push.send(List.of(sent.workerId()), new PushMessage(
-                    "Nachricht von " + agencies.current().name(), preview(sent.body()), Map.copyOf(data)));
-        });
+                    "Nachricht von " + agencies.current().name(), preview(text), Map.copyOf(data)));
+        }));
     }
 
     private void aboutShift(UUID agencyId, UUID workerId, UUID shiftId, String title, String type) {
