@@ -37,4 +37,5 @@ One short record per real decision. Format: `NNNN-title.md` with the sections Co
 | [0031](0031-real-time-chat.md) | Chat updates reach open apps through server-sent events |
 | [0032](0032-client-portal.md) | Clients get their own role in the dashboard and see who is coming, not what workers earn |
 | [0033](0033-bookings-module-and-lock-order.md) | One bookings module owns slots, worker locks and the lock order |
+| [0034](0034-rate-limiting.md) | Every API request is rate limited, in memory per instance |
 | [0035](0035-deactivating-workers.md) | A worker who leaves the pool loses their upcoming shifts |
