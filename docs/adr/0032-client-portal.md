@@ -21,3 +21,4 @@ Clients (event companies, warehouses) are the agency's customers. Today they cal
 - Every endpoint a client can reach needs a test that another client's data stays out of reach.
 - Worker names reach a third party; the privacy notice has to say so.
 - The portal is built in two slices: 8.1 access and seeing shifts, 8.2 staff requests.
+- Deactivating a client user or switching the portal off ends their access at once (added 2026-12-17): every request of a client user looks up the account and the portal switch, not only login and refresh. A short access token alone would leave up to 15 minutes. The lookup costs one query per client request, and client users send few.
