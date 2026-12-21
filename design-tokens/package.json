@@ -9,6 +9,6 @@
     "check": "node build.mjs --check"
   },
   "devDependencies": {
-    "style-dictionary": "5.6.1"
+    "style-dictionary": "5.8.1"
   }
 }
