@@ -2478,6 +2478,48 @@ paths:
         default:
           $ref: "#/components/responses/Problem"
 
+  /worker/account/delete:
+    post:
+      operationId: deleteMyAccount
+      tags: [workers]
+      summary: Delete the worker's own account
+      description: |
+        Takes effect at once and can't be undone. Every session ends, the
+        email address is free for a new signup, and the worker's personal data
+        and conversation are removed. Spots, requests and waitlist places on
+        shifts that have not started end. Past claims stay, under a placeholder
+        name. Open to workers of any status.
+
+        Refused with `hours_not_approved` while the worker has a confirmed spot
+        on a shift that has started and the agency has not approved the hours.
+
+        Field error codes: `required`, `incorrect` (not the account's
+        password).
+
+        Error codes: `validation_failed` (400, with `errors`), `forbidden`
+        (403), `hours_not_approved` (409), `too_many_attempts` (429).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AccountDeletionRequest"
+      responses:
+        "204":
+          description: The account is deleted.
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+        "429":
+          $ref: "#/components/responses/Problem"
+        default:
+          $ref: "#/components/responses/Problem"
+
   /worker/notification-settings:
     get:
       operationId: getNotificationSettings
@@ -2915,6 +2957,17 @@ components:
       type: string
       description: The client a login comes from.
       enum: [WORKER_APP, DASHBOARD]
+
+    AccountDeletionRequest:
+      type: object
+      required: [password]
+      properties:
+        password:
+          type: string
+          format: password
+          description: The worker's current password, to confirm the deletion.
+          minLength: 1
+          maxLength: 128
 
     LoginRequest:
       type: object
@@ -3961,8 +4014,10 @@ components:
 
     AssignedWorker:
       type: object
-      description: The worker behind a claim, as the agency sees them.
-      required: [id, firstName, lastName, phone]
+      description: |
+        The worker behind a claim, as the agency sees them. A worker who
+        deleted their account has a placeholder name.
+      required: [id, firstName, lastName]
       properties:
         id:
           type: string
@@ -3973,6 +4028,7 @@ components:
           type: string
         phone:
           type: string
+          description: Absent when the worker deleted their account.
           examples: ["+43 660 5550101"]
 
     ShiftAssignment:

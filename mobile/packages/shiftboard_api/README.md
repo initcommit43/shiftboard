@@ -158,6 +158,7 @@ Class | Method | HTTP request | Description
 [*WorkerShiftsApi*](doc/WorkerShiftsApi.md) | [**listWorkerShifts**](doc/WorkerShiftsApi.md#listworkershifts) | **GET** /worker/shifts | List the shifts a worker can claim
 [*WorkersApi*](doc/WorkersApi.md) | [**approveWorker**](doc/WorkersApi.md#approveworker) | **POST** /workers/{workerId}/approve | Approve a pending signup
 [*WorkersApi*](doc/WorkersApi.md) | [**deactivateWorker**](doc/WorkersApi.md#deactivateworker) | **POST** /workers/{workerId}/deactivate | Take a worker out of the pool
+[*WorkersApi*](doc/WorkersApi.md) | [**deleteMyAccount**](doc/WorkersApi.md#deletemyaccount) | **POST** /worker/account/delete | Delete the worker&#39;s own account
 [*WorkersApi*](doc/WorkersApi.md) | [**listWorkers**](doc/WorkersApi.md#listworkers) | **GET** /workers | List the agency&#39;s workers
 [*WorkersApi*](doc/WorkersApi.md) | [**reactivateWorker**](doc/WorkersApi.md#reactivateworker) | **POST** /workers/{workerId}/reactivate | Take a worker back into the pool
 [*WorkersApi*](doc/WorkersApi.md) | [**rejectWorker**](doc/WorkersApi.md#rejectworker) | **POST** /workers/{workerId}/reject | Reject a pending signup
@@ -165,6 +166,7 @@ Class | Method | HTTP request | Description
 
 ## Documentation For Models
 
+ - [AccountDeletionRequest](doc/AccountDeletionRequest.md)
  - [AgencyFeatures](doc/AgencyFeatures.md)
  - [AgencySettings](doc/AgencySettings.md)
  - [AgencySummary](doc/AgencySummary.md)

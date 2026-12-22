@@ -8,13 +8,13 @@ import 'package:built_value/serializer.dart';
 
 part 'assigned_worker.g.dart';
 
-/// The worker behind a claim, as the agency sees them.
+/// The worker behind a claim, as the agency sees them. A worker who deleted their account has a placeholder name.
 ///
 /// Properties:
 /// * [id]
 /// * [firstName]
 /// * [lastName]
-/// * [phone]
+/// * [phone] - Absent when the worker deleted their account.
 @BuiltValue()
 abstract class AssignedWorker
     implements Built<AssignedWorker, AssignedWorkerBuilder> {
@@ -27,8 +27,9 @@ abstract class AssignedWorker
   @BuiltValueField(wireName: r'lastName')
   String get lastName;
 
+  /// Absent when the worker deleted their account.
   @BuiltValueField(wireName: r'phone')
-  String get phone;
+  String? get phone;
 
   AssignedWorker._();
 
@@ -71,11 +72,13 @@ class _$AssignedWorkerSerializer
       object.lastName,
       specifiedType: const FullType(String),
     );
-    yield r'phone';
-    yield serializers.serialize(
-      object.phone,
-      specifiedType: const FullType(String),
-    );
+    if (object.phone != null) {
+      yield r'phone';
+      yield serializers.serialize(
+        object.phone,
+        specifiedType: const FullType(String),
+      );
+    }
   }
 
   @override
@@ -125,8 +128,9 @@ class _$AssignedWorkerSerializer
         case r'phone':
           final valueDes = serializers.deserialize(
             value,
-            specifiedType: const FullType(String),
-          ) as String;
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
+          if (valueDes == null) continue;
           result.phone = valueDes;
           break;
         default:
