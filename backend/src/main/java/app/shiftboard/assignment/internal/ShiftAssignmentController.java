@@ -99,7 +99,8 @@ class ShiftAssignmentController {
         }
     }
 
-    record AssignedWorker(UUID id, String firstName, String lastName, String phone) {
+    record AssignedWorker(
+            UUID id, String firstName, String lastName, @JsonInclude(JsonInclude.Include.NON_NULL) String phone) {
     }
 
     record ShiftAssignmentResponse(

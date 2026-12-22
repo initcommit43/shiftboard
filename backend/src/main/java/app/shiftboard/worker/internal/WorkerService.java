@@ -42,7 +42,8 @@ class WorkerService {
     @Transactional(readOnly = true)
     WorkerPage list(WorkerStatus status, int page, int size) {
         var pageable = PageRequest.of(page, size, OLDEST_SIGNUP_FIRST);
-        var result = status == null ? workers.findAll(pageable) : workers.findByStatus(status, pageable);
+        var result = status == null ? workers.findByDeletedAtIsNull(pageable)
+                : workers.findByStatusAndDeletedAtIsNull(status, pageable);
         return new WorkerPage(
                 responses(result.getContent()), page, size, result.getTotalElements(), result.getTotalPages());
     }

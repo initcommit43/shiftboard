@@ -12,6 +12,7 @@ import app.shiftboard.identity.WorkerProfileProvider;
 import app.shiftboard.worker.WorkerContact;
 import app.shiftboard.worker.Workers;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Component
@@ -28,6 +29,12 @@ class WorkerProfiles implements WorkerProfileProvider, Workers {
         return workers.findByUserAccountId(accountId)
                 .map(worker -> new WorkerProfile(
                         worker.getId(), worker.getFirstName(), worker.getLastName(), worker.getStatus().name()));
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY)
+    public boolean existsAndLock(UUID workerId) {
+        return workers.findByIdForShare(workerId).isPresent();
     }
 
     @Override

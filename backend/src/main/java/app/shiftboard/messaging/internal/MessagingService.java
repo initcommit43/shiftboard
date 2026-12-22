@@ -110,6 +110,9 @@ class MessagingService implements Messages {
     @Transactional
     MessageResponse workerSend(UUID accountId, String body, UUID shiftId) {
         var workerId = workerProfiles.activeWorker(accountId);
+        if (!workers.existsAndLock(workerId)) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "worker_not_active", "The account was just deleted.");
+        }
         requireShift(shiftId);
         return responses(List.of(conversations.fromWorker(workerId, body, shiftId))).getFirst();
     }
@@ -170,6 +173,9 @@ class MessagingService implements Messages {
     @Transactional
     MessageResponse reply(UUID conversationId, UUID accountId, String body, UUID shiftId) {
         var workerId = conversation(conversationId).getWorkerId();
+        if (!workers.existsAndLock(workerId)) {
+            throw conversationNotFound();
+        }
         requireShift(shiftId);
         return responses(List.of(conversations.fromAgency(workerId, accountId, body, shiftId))).getFirst();
     }
@@ -180,7 +186,7 @@ class MessagingService implements Messages {
         if (!shifts.exists(shiftId)) {
             throw new ApiException(HttpStatus.NOT_FOUND, "shift_not_found", "The agency has no shift with this id.");
         }
-        var recipients = assignments.confirmedWorkers(shiftId);
+        var recipients = assignments.confirmedWorkers(shiftId).stream().filter(workers::existsAndLock).toList();
         if (recipients.isEmpty()) {
             throw new ApiException(
                     HttpStatus.CONFLICT, "no_recipients", "Nobody is confirmed for this shift yet.");
@@ -195,8 +201,12 @@ class MessagingService implements Messages {
 
     private Conversation conversation(UUID conversationId) {
         return conversationRepository.findById(conversationId)
-                .orElseThrow(() -> new ApiException(
-                        HttpStatus.NOT_FOUND, "conversation_not_found", "The agency has no conversation with this id."));
+                .orElseThrow(MessagingService::conversationNotFound);
+    }
+
+    private static ApiException conversationNotFound() {
+        return new ApiException(
+                HttpStatus.NOT_FOUND, "conversation_not_found", "The agency has no conversation with this id.");
     }
 
     private MessagePage page(UUID conversationId, int page, int size) {

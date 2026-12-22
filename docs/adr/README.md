@@ -39,3 +39,4 @@ One short record per real decision. Format: `NNNN-title.md` with the sections Co
 | [0033](0033-bookings-module-and-lock-order.md) | One bookings module owns slots, worker locks and the lock order |
 | [0034](0034-rate-limiting.md) | Every API request is rate limited, in memory per instance |
 | [0035](0035-deactivating-workers.md) | A worker who leaves the pool loses their upcoming shifts |
+| [0036](0036-deleting-worker-accounts.md) | Deleting an account clears every module in one transaction and keeps past shifts under a placeholder name |

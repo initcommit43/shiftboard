@@ -1,5 +1,6 @@
 package app.shiftboard.identity.internal;
 
+import java.time.InstantSource;
 import java.util.Collection;
 import java.util.Map;
 import java.util.UUID;
@@ -10,6 +11,8 @@ import app.shiftboard.identity.Role;
 import app.shiftboard.identity.StaffContact;
 import app.shiftboard.identity.UserAccounts;
 import app.shiftboard.system.ApiException;
+import app.shiftboard.system.InvalidFieldException;
+import app.shiftboard.system.TooManyRequestsException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -21,10 +24,15 @@ class AccountService implements UserAccounts {
 
     private final UserAccountRepository accounts;
     private final PasswordEncoder passwordEncoder;
+    /** Wrong passwords per account, limited like failed logins; the right one clears them. */
+    private final RateLimiter confirmations;
 
-    AccountService(UserAccountRepository accounts, PasswordEncoder passwordEncoder) {
+    AccountService(
+            UserAccountRepository accounts, PasswordEncoder passwordEncoder, SecurityProperties properties) {
         this.accounts = accounts;
         this.passwordEncoder = passwordEncoder;
+        var limit = properties.loginRateLimit();
+        this.confirmations = new RateLimiter(limit.maxAttempts(), limit.window(), InstantSource.system());
     }
 
     @Override
@@ -40,6 +48,27 @@ class AccountService implements UserAccounts {
             // A concurrent registration with the same email won; the unique constraint caught it.
             throw emailAlreadyRegistered();
         }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public void confirmPassword(UUID accountId, String password) {
+        var decision = confirmations.tryAcquire(accountId.toString());
+        if (!decision.allowed()) {
+            throw new TooManyRequestsException(
+                    "too_many_attempts", "Too many wrong passwords. Try again later.", decision.retryAfter());
+        }
+        var account = accounts.findById(accountId);
+        if (account.isEmpty() || !passwordEncoder.matches(password, account.get().getPasswordHash())) {
+            throw new InvalidFieldException("password", "incorrect");
+        }
+        confirmations.reset(accountId.toString());
+    }
+
+    @Override
+    @Transactional
+    public void delete(UUID accountId) {
+        accounts.deleteAccount(accountId);
     }
 
     @Override

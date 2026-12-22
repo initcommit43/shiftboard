@@ -113,9 +113,9 @@ class SecurityConfiguration {
     }
 
     @Bean
-    JwtDecoder jwtDecoder(SecurityProperties properties, ClientAccessValidator clientAccess) {
+    JwtDecoder jwtDecoder(SecurityProperties properties, AccountAccessValidator accountAccess) {
         var decoder = NimbusJwtDecoder.withSecretKey(signingKey(properties)).macAlgorithm(MacAlgorithm.HS256).build();
-        decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(JwtValidators.createDefault(), clientAccess));
+        decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(JwtValidators.createDefault(), accountAccess));
         return decoder;
     }
 
