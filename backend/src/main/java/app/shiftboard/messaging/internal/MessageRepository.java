@@ -50,6 +50,10 @@ interface MessageRepository extends Repository<Message, UUID> {
             """)
     int markRead(UUID conversationId, boolean fromWorker, Instant now);
 
+    @Modifying
+    @Query("delete from Message m where m.conversationId = :conversationId")
+    int deleteByConversationId(UUID conversationId);
+
     interface UnreadPerConversation {
 
         UUID getConversationId();

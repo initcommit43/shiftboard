@@ -21,6 +21,8 @@ interface ConversationRepository extends Repository<Conversation, UUID> {
 
     Page<Conversation> findAll(Pageable pageable);
 
+    void delete(Conversation conversation);
+
     /**
      * Creates the worker's conversation unless it exists. A native statement, so that two first
      * messages at the same moment do not fail on the unique worker.

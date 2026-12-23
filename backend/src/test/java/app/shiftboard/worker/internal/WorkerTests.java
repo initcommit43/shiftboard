@@ -3,6 +3,7 @@ package app.shiftboard.worker.internal;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -35,6 +36,23 @@ class WorkerTests {
         worker.reject();
 
         assertThat(worker.getStatus()).isEqualTo(WorkerStatus.INACTIVE);
+    }
+
+    @Test
+    void anonymizingRemovesEverythingPersonal() {
+        var worker = pendingWorker();
+        worker.approve();
+        worker.getQualificationIds().add(UUID.randomUUID());
+
+        worker.anonymize(Instant.now());
+
+        assertThat(worker.getFirstName() + " " + worker.getLastName()).isEqualTo("Gelöschte:r Mitarbeiter:in");
+        assertThat(worker.getUserAccountId()).isNull();
+        assertThat(worker.getDateOfBirth()).isNull();
+        assertThat(worker.getPhone()).isNull();
+        assertThat(worker.getQualificationIds()).isEmpty();
+        assertThat(worker.getStatus()).isEqualTo(WorkerStatus.INACTIVE);
+        assertThat(worker.getDeletedAt()).isNotNull();
     }
 
     @Test

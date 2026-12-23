@@ -9,6 +9,7 @@ import app.shiftboard.agency.TenantContext;
 import app.shiftboard.messaging.MessageSent;
 import app.shiftboard.shift.ShiftChanged;
 import app.shiftboard.shift.Shifts;
+import app.shiftboard.worker.Workers;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -32,14 +33,17 @@ class Conversations {
 
     private final ApplicationEventPublisher events;
 
+    private final Workers workers;
+
     Conversations(
             ConversationRepository conversations, MessageRepository messages, Shifts shifts,
-            ConversationStreams streams, ApplicationEventPublisher events) {
+            ConversationStreams streams, ApplicationEventPublisher events, Workers workers) {
         this.conversations = conversations;
         this.messages = messages;
         this.shifts = shifts;
         this.streams = streams;
         this.events = events;
+        this.workers = workers;
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
@@ -71,11 +75,12 @@ class Conversations {
 
     /**
      * Tells the worker what happened to their claim on the shift, once per {@code dedupKey}. Runs
-     * in a transaction of its own, after the change it reports was committed.
+     * in a transaction of its own, after the change it reports was committed. A worker who deleted
+     * their account in the meantime is left out.
      */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     void system(UUID workerId, UUID shiftId, SystemEvent event, String dedupKey) {
-        if (messages.existsByDedupKey(dedupKey)) {
+        if (!workers.existsAndLock(workerId) || messages.existsByDedupKey(dedupKey)) {
             return;
         }
         var text = SystemMessageTexts.of(event, shifts.find(shiftId).orElseThrow());
@@ -85,7 +90,7 @@ class Conversations {
     /** Tells the worker what changed on the shift, with the new values (ADR 0026); like {@link #system}. */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     void shiftChanged(UUID workerId, UUID shiftId, Set<ShiftChanged.Change> changes, String dedupKey) {
-        if (messages.existsByDedupKey(dedupKey)) {
+        if (!workers.existsAndLock(workerId) || messages.existsByDedupKey(dedupKey)) {
             return;
         }
         var text = SystemMessageTexts.change(changes, shifts.find(shiftId).orElseThrow());
@@ -99,6 +104,16 @@ class Conversations {
         if (messages.markRead(conversation.getId(), fromWorker, Instant.now()) > 0) {
             notice(conversation, ConversationStreams.Change.READ);
         }
+    }
+
+    /** Deletes the worker's conversation with every message in it, if there is one. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    void delete(UUID workerId) {
+        conversations.findByWorkerId(workerId).ifPresent(conversation -> {
+            messages.deleteByConversationId(conversation.getId());
+            conversations.delete(conversation);
+            notice(conversation, ConversationStreams.Change.MESSAGE);
+        });
     }
 
     private Message post(UUID workerId, BiFunction<UUID, Instant, Message> build) {

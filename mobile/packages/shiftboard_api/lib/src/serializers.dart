@@ -14,6 +14,7 @@ import 'package:built_value/iso_8601_date_time_serializer.dart';
 import 'package:shiftboard_api/src/date_serializer.dart';
 import 'package:shiftboard_api/src/model/date.dart';
 
+import 'package:shiftboard_api/src/model/account_deletion_request.dart';
 import 'package:shiftboard_api/src/model/agency_features.dart';
 import 'package:shiftboard_api/src/model/agency_settings.dart';
 import 'package:shiftboard_api/src/model/agency_summary.dart';
@@ -106,6 +107,7 @@ import 'package:shiftboard_api/src/model/worker_status.dart';
 part 'serializers.g.dart';
 
 @SerializersFor([
+  AccountDeletionRequest,
   AgencyFeatures,
   AgencySettings,
   AgencySummary,

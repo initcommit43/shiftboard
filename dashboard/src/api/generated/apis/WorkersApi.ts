@@ -14,6 +14,11 @@
 
 import * as runtime from '../runtime';
 import {
+    type AccountDeletionRequest,
+    AccountDeletionRequestFromJSON,
+    AccountDeletionRequestToJSON,
+} from '../models/AccountDeletionRequest';
+import {
     type Problem,
     ProblemFromJSON,
     ProblemToJSON,
@@ -46,6 +51,13 @@ export interface DeactivateWorkerRequest {
      * 
      */
     workerId: string;
+}
+
+export interface DeleteMyAccountRequest {
+    /**
+     * 
+     */
+    accountDeletionRequest: AccountDeletionRequest;
 }
 
 export interface ListWorkersRequest {
@@ -190,6 +202,62 @@ export class WorkersApi extends runtime.BaseAPI {
     async deactivateWorker(requestParameters: DeactivateWorkerRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Worker> {
         const response = await this.deactivateWorkerRaw(requestParameters, initOverrides);
         return await response.value();
+    }
+
+    /**
+     * Creates request options for deleteMyAccount without sending the request
+     */
+    async deleteMyAccountRequestOpts(requestParameters: DeleteMyAccountRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['accountDeletionRequest'] == null) {
+            throw new runtime.RequiredError(
+                'accountDeletionRequest',
+                'Required parameter "accountDeletionRequest" was null or undefined when calling deleteMyAccount().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/worker/account/delete`;
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: AccountDeletionRequestToJSON(requestParameters['accountDeletionRequest']),
+        };
+    }
+
+    /**
+     * Takes effect at once and can\'t be undone. Every session ends, the email address is free for a new signup, and the worker\'s personal data and conversation are removed. Spots, requests and waitlist places on shifts that have not started end. Past claims stay, under a placeholder name. Open to workers of any status.  Refused with `hours_not_approved` while the worker has a confirmed spot on a shift that has started and the agency has not approved the hours.  Field error codes: `required`, `incorrect` (not the account\'s password).  Error codes: `validation_failed` (400, with `errors`), `forbidden` (403), `hours_not_approved` (409), `too_many_attempts` (429). 
+     * Delete the worker\'s own account
+     */
+    async deleteMyAccountRaw(requestParameters: DeleteMyAccountRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const requestOptions = await this.deleteMyAccountRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * Takes effect at once and can\'t be undone. Every session ends, the email address is free for a new signup, and the worker\'s personal data and conversation are removed. Spots, requests and waitlist places on shifts that have not started end. Past claims stay, under a placeholder name. Open to workers of any status.  Refused with `hours_not_approved` while the worker has a confirmed spot on a shift that has started and the agency has not approved the hours.  Field error codes: `required`, `incorrect` (not the account\'s password).  Error codes: `validation_failed` (400, with `errors`), `forbidden` (403), `hours_not_approved` (409), `too_many_attempts` (429). 
+     * Delete the worker\'s own account
+     */
+    async deleteMyAccount(requestParameters: DeleteMyAccountRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.deleteMyAccountRaw(requestParameters, initOverrides);
     }
 
     /**

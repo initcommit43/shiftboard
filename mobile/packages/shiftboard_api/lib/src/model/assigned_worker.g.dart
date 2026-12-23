@@ -14,7 +14,7 @@ class _$AssignedWorker extends AssignedWorker {
   @override
   final String lastName;
   @override
-  final String phone;
+  final String? phone;
 
   factory _$AssignedWorker([void Function(AssignedWorkerBuilder)? updates]) =>
       (AssignedWorkerBuilder()..update(updates))._build();
@@ -23,7 +23,7 @@ class _$AssignedWorker extends AssignedWorker {
       {required this.id,
       required this.firstName,
       required this.lastName,
-      required this.phone})
+      this.phone})
       : super._();
   @override
   AssignedWorker rebuild(void Function(AssignedWorkerBuilder) updates) =>
@@ -122,8 +122,7 @@ class AssignedWorkerBuilder
               firstName, r'AssignedWorker', 'firstName'),
           lastName: BuiltValueNullFieldError.checkNotNull(
               lastName, r'AssignedWorker', 'lastName'),
-          phone: BuiltValueNullFieldError.checkNotNull(
-              phone, r'AssignedWorker', 'phone'),
+          phone: phone,
         );
     replace(_$result);
     return _$result;

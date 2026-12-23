@@ -31,6 +31,10 @@ interface PushTokenRepository extends Repository<PushToken, UUID> {
     int deleteByTokenAndWorkerId(String token, UUID workerId);
 
     @Modifying
+    @Query("delete from PushToken t where t.workerId = :workerId")
+    int deleteByWorkerId(UUID workerId);
+
+    @Modifying
     @Query("delete from PushToken t where t.token in :tokens")
     int deleteByTokenIn(Collection<String> tokens);
 }

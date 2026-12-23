@@ -14,7 +14,9 @@
 
 import { mapValues } from '../runtime';
 /**
- * The worker behind a claim, as the agency sees them.
+ * The worker behind a claim, as the agency sees them. A worker who
+ * deleted their account has a placeholder name.
+ * 
  * @export
  * @interface AssignedWorker
  */
@@ -32,9 +34,9 @@ export interface AssignedWorker {
      */
     lastName: string;
     /**
-     * 
+     * Absent when the worker deleted their account.
      */
-    phone: string;
+    phone?: string;
 }
 
 /**
@@ -44,7 +46,6 @@ export function instanceOfAssignedWorker(value: object): value is AssignedWorker
     if (!('id' in value) || value['id'] === undefined) return false;
     if (!('firstName' in value) || value['firstName'] === undefined) return false;
     if (!('lastName' in value) || value['lastName'] === undefined) return false;
-    if (!('phone' in value) || value['phone'] === undefined) return false;
     return true;
 }
 
@@ -61,7 +62,7 @@ export function AssignedWorkerFromJSONTyped(json: any, ignoreDiscriminator: bool
         'id': json['id'],
         'firstName': json['firstName'],
         'lastName': json['lastName'],
-        'phone': json['phone'],
+        'phone': json['phone'] == null ? undefined : json['phone'],
     };
 }
 

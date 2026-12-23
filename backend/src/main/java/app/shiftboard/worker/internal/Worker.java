@@ -30,6 +30,11 @@ import org.springframework.http.HttpStatus;
 @Table(name = "worker")
 class Worker {
 
+    // Shown to the agency and the client in place of the name, wherever past shifts list the worker.
+    static final String DELETED_FIRST_NAME = "Gelöschte:r";
+
+    static final String DELETED_LAST_NAME = "Mitarbeiter:in";
+
     @Id
     @UuidGenerator(style = UuidGenerator.Style.VERSION_7)
     private UUID id;
@@ -66,6 +71,9 @@ class Worker {
     @UpdateTimestamp
     private Instant updatedAt;
 
+    /** When the account was deleted; from then on, nothing personal is left here. */
+    private Instant deletedAt;
+
     protected Worker() {
     }
 
@@ -98,6 +106,25 @@ class Worker {
     /** Takes a deactivated or rejected worker back into the pool. */
     void reactivate() {
         change(WorkerStatus.ACTIVE);
+    }
+
+    /**
+     * Removes everything personal for good; what remains only keeps past shifts complete
+     * (ADR 0017). Every new personal field has to be cleared here.
+     */
+    void anonymize(Instant now) {
+        if (deletedAt != null) {
+            throw new IllegalStateException("Worker " + id + " is already deleted");
+        }
+        deletedAt = now;
+        status = WorkerStatus.INACTIVE;
+        userAccountId = null;
+        firstName = DELETED_FIRST_NAME;
+        lastName = DELETED_LAST_NAME;
+        dateOfBirth = null;
+        phone = null;
+        notificationsPaused = false;
+        qualificationIds.clear();
     }
 
     private boolean change(WorkerStatus target) {
@@ -159,5 +186,9 @@ class Worker {
 
     Instant getCreatedAt() {
         return createdAt;
+    }
+
+    Instant getDeletedAt() {
+        return deletedAt;
     }
 }

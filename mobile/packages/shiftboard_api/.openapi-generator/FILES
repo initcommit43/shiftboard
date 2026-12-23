@@ -26,6 +26,7 @@ lib/src/auth/basic_auth.dart
 lib/src/auth/bearer_auth.dart
 lib/src/auth/oauth.dart
 lib/src/date_serializer.dart
+lib/src/model/account_deletion_request.dart
 lib/src/model/agency_features.dart
 lib/src/model/agency_settings.dart
 lib/src/model/agency_summary.dart

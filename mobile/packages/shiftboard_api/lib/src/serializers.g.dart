@@ -8,6 +8,7 @@ part of 'serializers.dart';
 
 Serializers _$serializers = (Serializers().toBuilder()
       ..add($ClientShift.serializer)
+      ..add(AccountDeletionRequest.serializer)
       ..add(AgencyFeatures.serializer)
       ..add(AgencySettings.serializer)
       ..add(AgencySummary.serializer)

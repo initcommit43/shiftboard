@@ -13,6 +13,17 @@ public interface UserAccounts {
      */
     UUID register(String email, String password, Role role);
 
+    /**
+     * Checks the password of a logged-in user before something that can't be undone.
+     *
+     * @throws app.shiftboard.system.InvalidFieldException {@code password}, {@code incorrect}
+     * @throws app.shiftboard.system.TooManyRequestsException after too many wrong passwords
+     */
+    void confirmPassword(UUID accountId, String password);
+
+    /** Deletes the account and its sessions; the email can be registered again. */
+    void delete(UUID accountId);
+
     /** The emails of the given accounts, by account id. */
     Map<UUID, String> emails(Collection<UUID> accountIds);
 
