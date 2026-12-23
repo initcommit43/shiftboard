@@ -2,10 +2,12 @@ import 'package:dio/dio.dart';
 import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:shiftboard_api/shiftboard_api.dart';
 
 import '../../../core/api/api_error.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/routing/app_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/app_badge.dart';
@@ -112,6 +114,13 @@ class _WaitingScreenState extends ConsumerState<WaitingScreen> {
           onPressed: _refreshing
               ? null
               : () => ref.read(sessionProvider.notifier).logout(),
+        ),
+        AppButton(
+          label: l10n.deleteAccountAction,
+          variant: AppButtonVariant.text,
+          onPressed: _refreshing
+              ? null
+              : () => context.push(AppRoutes.deleteAccount),
         ),
       ],
     );

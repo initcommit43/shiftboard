@@ -1,12 +1,14 @@
 import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:shiftboard_api/shiftboard_api.dart';
 
 import '../../../core/api/api_error.dart';
 import '../../../core/api/api_provider.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/push/push_messaging.dart';
+import '../../../core/routing/app_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/app_button.dart';
@@ -15,7 +17,8 @@ import '../../../core/widgets/initials_avatar.dart';
 import '../../auth/data/session.dart';
 import '../data/notification_settings_provider.dart';
 
-/// Who is signed in, the notification preferences and logging out.
+/// Who is signed in, the notification preferences, logging out and deleting
+/// the account.
 class ProfileView extends ConsumerWidget {
   const ProfileView({super.key});
 
@@ -86,6 +89,12 @@ class ProfileView extends ConsumerWidget {
           label: l10n.actionLogout,
           variant: AppButtonVariant.outline,
           onPressed: () => ref.read(sessionProvider.notifier).logout(),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        AppButton(
+          label: l10n.deleteAccountAction,
+          variant: AppButtonVariant.text,
+          onPressed: () => context.push(AppRoutes.deleteAccount),
         ),
       ],
     );

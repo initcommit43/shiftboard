@@ -784,6 +784,73 @@
   "@profilePushUnavailable": {
     "description": "Shown while the build has no Firebase project."
   },
+  "fieldPasswordIncorrect": "Das Passwort stimmt nicht.",
+  "@fieldPasswordIncorrect": {
+    "description": "The password that confirms an action is wrong."
+  },
+  "deleteAccountAction": "Konto löschen",
+  "@deleteAccountAction": {
+    "description": "Button in the profile that opens the deletion screen."
+  },
+  "deleteAccountTitle": "Konto löschen?",
+  "@deleteAccountTitle": {
+    "description": "Title of the deletion screen."
+  },
+  "deleteAccountMessage": "Dein Konto wird sofort gelöscht. Das lässt sich nicht rückgängig machen.",
+  "@deleteAccountMessage": {
+    "description": "Below the title of the deletion screen."
+  },
+  "deleteAccountLosesData": "Deine persönlichen Daten und alle Nachrichten mit {agency} werden gelöscht.",
+  "@deleteAccountLosesData": {
+    "description": "What the worker loses.",
+    "placeholders": {
+      "agency": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteAccountLosesShifts": "Deine Plätze, Anfragen und Wartelistenplätze für kommende Schichten fallen weg.",
+  "@deleteAccountLosesShifts": {
+    "description": "What the worker loses."
+  },
+  "deleteAccountKeepsHistory": "Vergangene Schichten bleiben bei {agency} gespeichert, aber ohne deinen Namen.",
+  "@deleteAccountKeepsHistory": {
+    "description": "What stays after the deletion.",
+    "placeholders": {
+      "agency": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteAccountPasswordLabel": "Passwort zur Bestätigung",
+  "@deleteAccountPasswordLabel": {
+    "description": "Label of the password field on the deletion screen."
+  },
+  "deleteAccountSubmit": "Endgültig löschen",
+  "@deleteAccountSubmit": {
+    "description": "Button that deletes the account."
+  },
+  "deleteAccountSubmitting": "Wird gelöscht …",
+  "@deleteAccountSubmitting": {
+    "description": "The deletion is being sent."
+  },
+  "deleteAccountDone": "Dein Konto wurde gelöscht.",
+  "@deleteAccountDone": {
+    "description": "Snackbar on the login screen after the deletion."
+  },
+  "deleteAccountErrorHours": "{agency} hat noch nicht alle deine Stunden bestätigt. Danach kannst du dein Konto löschen.",
+  "@deleteAccountErrorHours": {
+    "description": "The deletion was refused because hours are not approved.",
+    "placeholders": {
+      "agency": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteAccountErrorTooManyAttempts": "Zu viele Versuche. Warte ein paar Minuten und versuche es dann noch einmal.",
+  "@deleteAccountErrorTooManyAttempts": {
+    "description": "Too many wrong passwords on the deletion screen."
+  },
   "shiftWhatsApp": "WhatsApp",
   "@shiftWhatsApp": {
     "description": "Button that opens WhatsApp with the contact person."
