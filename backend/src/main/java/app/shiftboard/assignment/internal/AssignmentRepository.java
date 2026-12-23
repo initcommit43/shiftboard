@@ -39,8 +39,8 @@ interface AssignmentRepository extends Repository<Assignment, UUID> {
 
     Page<Assignment> findByShiftIdAndStatus(UUID shiftId, AssignmentStatus status, Pageable pageable);
 
-    @Query("select a.workerId from Assignment a where a.shiftId = :shiftId and a.status = :status order by a.claimedAt")
-    List<UUID> findWorkerIdsByShiftIdAndStatus(UUID shiftId, AssignmentStatus status);
+    @Query("select a.workerId from Assignment a where a.shiftId = :shiftId and a.status in :statuses order by a.claimedAt")
+    List<UUID> findWorkerIds(UUID shiftId, Collection<AssignmentStatus> statuses);
 
     /** The waitlist of the shift in line order: who joined first, then by id for the same moment. */
     @Query("""
@@ -50,11 +50,11 @@ interface AssignmentRepository extends Repository<Assignment, UUID> {
     List<UUID> findIdsInLine(UUID shiftId, AssignmentStatus status);
 
     @Query("""
-            select a.shiftId as shiftId, count(a) as waiting from Assignment a
-            where a.shiftId in :shiftIds and a.status = :status
+            select a.shiftId as shiftId, count(a) as count from Assignment a
+            where a.shiftId in :shiftIds and a.status in :statuses
             group by a.shiftId
             """)
-    List<WaitingPerShift> countWaiting(Collection<UUID> shiftIds, AssignmentStatus status);
+    List<CountPerShift> countPerShift(Collection<UUID> shiftIds, Collection<AssignmentStatus> statuses);
 
     /** The shifts starting after the given time that the worker has an assignment for in one of the statuses. */
     @Query("""
@@ -159,10 +159,10 @@ interface AssignmentRepository extends Repository<Assignment, UUID> {
         workerIds.stream().distinct().sorted().forEach(this::lockBookings);
     }
 
-    interface WaitingPerShift {
+    interface CountPerShift {
 
         UUID getShiftId();
 
-        long getWaiting();
+        long getCount();
     }
 }

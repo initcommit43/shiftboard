@@ -1,6 +1,6 @@
 # 0036: Deleting an account clears every module at once
 
-Status: proposed (2026-12-22)
+Status: accepted (2026-12-23)
 
 ## Context
 
