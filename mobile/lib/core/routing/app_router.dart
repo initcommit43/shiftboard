@@ -10,6 +10,7 @@ import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/start_screen.dart';
 import '../../features/messages/presentation/chat_screen.dart';
 import '../../features/messages/presentation/chat_view.dart';
+import '../../features/profile/presentation/delete_account_screen.dart';
 import '../../features/shifts/presentation/home_screen.dart';
 import '../../features/shifts/presentation/shift_detail_screen.dart';
 import '../../features/signup/domain/invitation_code.dart';
@@ -30,6 +31,9 @@ abstract final class AppRoutes {
   /// The chat on its own screen, on top of the tabs; pass a [ChatShift] as
   /// `extra` to write about that shift.
   static const chat = '$shifts/messages';
+
+  /// Deleting the account, on top of the tabs.
+  static const deleteAccount = '$shifts/delete-account';
 
   /// The detail of one shift, on top of the tabs.
   static String shift(String shiftId) =>
@@ -94,6 +98,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: 'messages',
             builder: (context, state) =>
                 ChatScreen(shift: state.extra as ChatShift?),
+          ),
+          GoRoute(
+            path: 'delete-account',
+            builder: (context, state) => const DeleteAccountScreen(),
           ),
           GoRoute(
             path: ':${AppRoutes._shiftId}',

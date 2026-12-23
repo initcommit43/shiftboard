@@ -98,6 +98,23 @@ class SessionController extends AsyncNotifier<Session> {
     }
   }
 
+  /// Deletes the worker's account for good, confirmed with their [password].
+  /// Throws and keeps the session when the API refuses.
+  Future<void> deleteAccount({required String password}) async {
+    await ref
+        .read(apiProvider)
+        .getWorkersApi()
+        .deleteMyAccount(
+          accountDeletionRequest: AccountDeletionRequest(
+            (b) => b.password = password,
+          ),
+        );
+    // The backend already ended the sessions and forgot the device.
+    await _storage.clear();
+    state = const AsyncData(SignedOut());
+    await ref.read(pushRegistrationProvider).forgetDevice();
+  }
+
   /// Called when the refresh token was rejected and the tokens are gone.
   void expire() => state = const AsyncData(SignedOut());
 
