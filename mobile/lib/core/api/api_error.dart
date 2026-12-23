@@ -31,6 +31,7 @@ abstract final class ApiErrorCode {
   static const notCheckedIn = 'not_checked_in';
   static const alreadyCheckedOut = 'already_checked_out';
   static const hoursApproved = 'hours_approved';
+  static const hoursNotApproved = 'hours_not_approved';
   static const waitlistDisabled = 'waitlist_disabled';
   static const shiftNotFull = 'shift_not_full';
   static const alreadyOnWaitlist = 'already_on_waitlist';
@@ -92,6 +93,7 @@ class ApiError {
         l10n.signupDateOfBirthInvalid,
       ('phone', 'invalid_format' || 'invalid_length') =>
         l10n.signupPhoneInvalid,
+      ('password', 'incorrect') => l10n.fieldPasswordIncorrect,
       ('password', 'invalid_length') => l10n.signupPasswordTooShort,
       _ => l10n.fieldInvalid,
     };

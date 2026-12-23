@@ -45,6 +45,16 @@ class PushRegistration {
       // Logging out goes on either way.
     }
   }
+
+  /// For a deleted account, whose tokens the backend no longer has. Best
+  /// effort, like [unregister].
+  Future<void> forgetDevice() async {
+    try {
+      await _push.deleteToken();
+    } catch (_) {
+      // The account is gone either way.
+    }
+  }
 }
 
 final pushRegistrationProvider = Provider<PushRegistration>(

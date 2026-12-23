@@ -10,6 +10,7 @@ import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/start_screen.dart';
 import '../../features/messages/presentation/chat_screen.dart';
 import '../../features/messages/presentation/chat_view.dart';
+import '../../features/profile/presentation/delete_account_screen.dart';
 import '../../features/shifts/presentation/home_screen.dart';
 import '../../features/shifts/presentation/shift_detail_screen.dart';
 import '../../features/signup/domain/invitation_code.dart';
@@ -26,6 +27,9 @@ abstract final class AppRoutes {
   static const waiting = '/waiting';
   static const notActive = '/not-active';
   static const shifts = '/shifts';
+
+  /// Deleting the account, open to workers of any status.
+  static const deleteAccount = '/delete-account';
 
   /// The chat on its own screen, on top of the tabs; pass a [ChatShift] as
   /// `extra` to write about that shift.
@@ -87,6 +91,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const NotActiveScreen(),
       ),
       GoRoute(
+        path: AppRoutes.deleteAccount,
+        builder: (context, state) => const DeleteAccountScreen(),
+      ),
+      GoRoute(
         path: AppRoutes.shifts,
         builder: (context, state) => const HomeScreen(),
         routes: [
@@ -122,6 +130,8 @@ String _guard(AsyncValue<Session> session, String location) {
   final isSignup = location.startsWith(AppRoutes.join);
 
   return switch (session) {
+    AsyncData(value: SignedIn()) when location == AppRoutes.deleteAccount =>
+      location,
     AsyncData(value: SignedIn(:final user)) => switch (user.worker?.status) {
       WorkerStatus.ACTIVE =>
         location.startsWith('${AppRoutes.shifts}/')
