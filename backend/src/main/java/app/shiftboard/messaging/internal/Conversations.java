@@ -46,7 +46,7 @@ class Conversations {
     Message fromWorker(UUID workerId, String body, UUID shiftId) {
         var message = post(workerId, (conversationId, now) -> Message.fromWorker(conversationId, body, shiftId, now));
         events.publishEvent(new MessageSent(
-                TenantContext.require(), message.getId(), workerId, true, false, shiftId, body));
+                TenantContext.require(), message.getId(), workerId, true, false, shiftId));
         return message;
     }
 
@@ -55,7 +55,7 @@ class Conversations {
         var message = post(workerId, (conversationId, now) ->
                 Message.fromAgency(conversationId, senderUserId, body, shiftId, now));
         events.publishEvent(new MessageSent(
-                TenantContext.require(), message.getId(), workerId, false, false, shiftId, body));
+                TenantContext.require(), message.getId(), workerId, false, false, shiftId));
         return message;
     }
 
@@ -65,7 +65,7 @@ class Conversations {
         var message = post(workerId, (conversationId, now) ->
                 Message.broadcast(conversationId, senderUserId, body, shiftId, now));
         events.publishEvent(new MessageSent(
-                TenantContext.require(), message.getId(), workerId, false, true, shiftId, body));
+                TenantContext.require(), message.getId(), workerId, false, true, shiftId));
         return message;
     }
 
