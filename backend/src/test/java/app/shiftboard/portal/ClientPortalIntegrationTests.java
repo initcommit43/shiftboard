@@ -14,14 +14,19 @@ import app.shiftboard.IntegrationTest;
 import app.shiftboard.TestData;
 import app.shiftboard.identity.Role;
 import app.shiftboard.identity.TokenPair;
+import app.shiftboard.shift.internal.ShiftCompletionJob;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 
 @SuppressWarnings("unchecked")
 class ClientPortalIntegrationTests extends IntegrationTest {
 
     static final Instant IN_TWO_DAYS = Instant.now().plus(Duration.ofDays(2)).truncatedTo(ChronoUnit.SECONDS);
+
+    @Autowired
+    ShiftCompletionJob completionJob;
 
     TestData.Agency agency;
 
@@ -118,6 +123,30 @@ class ClientPortalIntegrationTests extends IntegrationTest {
                 Map.of("firstName", "Jonas", "lastName", "Berger"),
                 Map.of("firstName", "Lena", "lastName", "Hofer"));
         assertThat((Map<String, Object>) detail).doesNotContainKeys("hourlyRateCents", "takenSlots", "contact");
+    }
+
+    @Test
+    void aCompletedShiftStillNamesWhoWasThere() {
+        var shiftId = publish(clientId, locationId, IN_TWO_DAYS, 3, "Inventur");
+        approve(shiftId, claim(shiftId, activeWorker("Lena", "Hofer")));
+        claim(shiftId, activeWorker("Emma", "Koller")); // never decided on
+        jdbc.sql("""
+                update shift set starts_at = starts_at - interval '5 days', ends_at = ends_at - interval '5 days'
+                where id = ?
+                """).param(shiftId).update();
+        completionJob.completeEndedShifts(Instant.now());
+
+        get("/api/v1/client/shifts?period=PAST", clientUser)
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.content[0].status").isEqualTo("COMPLETED")
+                .jsonPath("$.content[0].confirmedCount").isEqualTo(1);
+        get("/api/v1/client/shifts/" + shiftId, clientUser)
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.confirmedCount").isEqualTo(1)
+                .jsonPath("$.confirmedWorkers.length()").isEqualTo(1)
+                .jsonPath("$.confirmedWorkers[0].lastName").isEqualTo("Hofer");
     }
 
     @Test

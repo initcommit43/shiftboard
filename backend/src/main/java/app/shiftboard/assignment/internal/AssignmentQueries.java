@@ -23,13 +23,19 @@ class AssignmentQueries implements Assignments, ShiftWaitlists {
     @Override
     @Transactional(readOnly = true)
     public List<UUID> confirmedWorkers(UUID shiftId) {
-        return assignments.findWorkerIdsByShiftIdAndStatus(shiftId, AssignmentStatus.CONFIRMED);
+        return assignments.findWorkerIds(shiftId, List.of(AssignmentStatus.CONFIRMED));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Map<UUID, Integer> confirmedCounts(Collection<UUID> shiftIds) {
-        return counts(shiftIds, AssignmentStatus.CONFIRMED);
+    public List<UUID> bookedWorkers(UUID shiftId) {
+        return assignments.findWorkerIds(shiftId, AssignmentStatus.WORKED);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<UUID, Integer> bookedCounts(Collection<UUID> shiftIds) {
+        return counts(shiftIds, AssignmentStatus.WORKED);
     }
 
     @Override
@@ -39,12 +45,16 @@ class AssignmentQueries implements Assignments, ShiftWaitlists {
     }
 
     private Map<UUID, Integer> counts(Collection<UUID> shiftIds, AssignmentStatus status) {
+        return counts(shiftIds, List.of(status));
+    }
+
+    private Map<UUID, Integer> counts(Collection<UUID> shiftIds, Collection<AssignmentStatus> statuses) {
         if (shiftIds.isEmpty()) {
             return Map.of();
         }
-        return assignments.countWaiting(shiftIds, status).stream()
+        return assignments.countPerShift(shiftIds, statuses).stream()
                 .collect(Collectors.toMap(
-                        AssignmentRepository.WaitingPerShift::getShiftId,
-                        waiting -> Math.toIntExact(waiting.getWaiting())));
+                        AssignmentRepository.CountPerShift::getShiftId,
+                        perShift -> Math.toIntExact(perShift.getCount())));
     }
 }

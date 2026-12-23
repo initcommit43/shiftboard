@@ -13,6 +13,9 @@ public interface Assignments {
     /** The workers whose claim on the shift is confirmed. */
     List<UUID> confirmedWorkers(UUID shiftId);
 
-    /** How many workers are confirmed per shift; shifts without any are left out. */
-    Map<UUID, Integer> confirmedCounts(Collection<UUID> shiftIds);
+    /** The workers who hold a confirmed spot, or held one until the shift was over. */
+    List<UUID> bookedWorkers(UUID shiftId);
+
+    /** How many {@link #bookedWorkers} each shift has; shifts without any are left out. */
+    Map<UUID, Integer> bookedCounts(Collection<UUID> shiftIds);
 }

@@ -66,7 +66,7 @@ class ClientPortalController {
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         var result = shifts.listForClient(clientId(accessToken), period == ClientShiftPeriod.PAST, page, size);
-        var confirmed = assignments.confirmedCounts(result.getContent().stream().map(ShiftDetails::id).toList());
+        var confirmed = assignments.bookedCounts(result.getContent().stream().map(ShiftDetails::id).toList());
         var content = result.getContent().stream()
                 .map(shift -> ClientShift.of(shift, confirmed.getOrDefault(shift.id(), 0)))
                 .toList();
@@ -82,7 +82,7 @@ class ClientPortalController {
                 .filter(found -> found.client().id().equals(clientId))
                 .orElseThrow(() -> new ApiException(
                         HttpStatus.NOT_FOUND, "shift_not_found", "Your client has no shift with this id."));
-        var workerIds = assignments.confirmedWorkers(shiftId);
+        var workerIds = assignments.bookedWorkers(shiftId);
         var names = workers.contacts(workerIds).values().stream()
                 .map(ClientShiftWorker::of)
                 .sorted(BY_NAME)
