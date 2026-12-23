@@ -28,12 +28,12 @@ abstract final class AppRoutes {
   static const notActive = '/not-active';
   static const shifts = '/shifts';
 
+  /// Deleting the account, open to workers of any status.
+  static const deleteAccount = '/delete-account';
+
   /// The chat on its own screen, on top of the tabs; pass a [ChatShift] as
   /// `extra` to write about that shift.
   static const chat = '$shifts/messages';
-
-  /// Deleting the account, on top of the tabs.
-  static const deleteAccount = '$shifts/delete-account';
 
   /// The detail of one shift, on top of the tabs.
   static String shift(String shiftId) =>
@@ -91,6 +91,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const NotActiveScreen(),
       ),
       GoRoute(
+        path: AppRoutes.deleteAccount,
+        builder: (context, state) => const DeleteAccountScreen(),
+      ),
+      GoRoute(
         path: AppRoutes.shifts,
         builder: (context, state) => const HomeScreen(),
         routes: [
@@ -98,10 +102,6 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: 'messages',
             builder: (context, state) =>
                 ChatScreen(shift: state.extra as ChatShift?),
-          ),
-          GoRoute(
-            path: 'delete-account',
-            builder: (context, state) => const DeleteAccountScreen(),
           ),
           GoRoute(
             path: ':${AppRoutes._shiftId}',
@@ -130,6 +130,8 @@ String _guard(AsyncValue<Session> session, String location) {
   final isSignup = location.startsWith(AppRoutes.join);
 
   return switch (session) {
+    AsyncData(value: SignedIn()) when location == AppRoutes.deleteAccount =>
+      location,
     AsyncData(value: SignedIn(:final user)) => switch (user.worker?.status) {
       WorkerStatus.ACTIVE =>
         location.startsWith('${AppRoutes.shifts}/')

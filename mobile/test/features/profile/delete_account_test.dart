@@ -93,6 +93,30 @@ void main() {
     expect(backend.sent('POST /auth/logout'), isEmpty);
   });
 
+  for (final status in ['PENDING', 'INACTIVE']) {
+    testWidgets('a worker who is $status can go back or delete the account', (
+      tester,
+    ) async {
+      backend.on('GET /me', (_) => json(currentUser(status)));
+      backend.on(deleteRoute, (_) => noContent());
+      await pumpApp(tester, backend);
+
+      await tester.tap(button('Konto löschen'));
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(button('Abmelden'), findsOneWidget);
+
+      await tester.tap(button('Konto löschen'));
+      await tester.pumpAndSettle();
+      await submit(tester, 'geheim-1234');
+
+      expect(backend.sent(deleteRoute), hasLength(1));
+      expect(find.text('Willkommen zurück'), findsOneWidget);
+      expect(stored, isEmpty);
+    });
+  }
+
   testWidgets('a wrong password can be corrected', (tester) async {
     backend.on(
       deleteRoute,

@@ -1,8 +1,10 @@
 import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/routing/app_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/app_button.dart';
@@ -59,6 +61,11 @@ class NotActiveScreen extends ConsumerWidget {
           label: l10n.actionLogout,
           variant: AppButtonVariant.outline,
           onPressed: () => ref.read(sessionProvider.notifier).logout(),
+        ),
+        AppButton(
+          label: l10n.deleteAccountAction,
+          variant: AppButtonVariant.text,
+          onPressed: () => context.push(AppRoutes.deleteAccount),
         ),
       ],
     );
