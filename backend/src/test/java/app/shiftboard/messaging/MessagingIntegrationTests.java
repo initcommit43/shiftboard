@@ -107,6 +107,24 @@ class MessagingIntegrationTests extends IntegrationTest {
     }
 
     @Test
+    void storedEventsCarryNoMessageText() {
+        var lena = activeWorker("Lena", "Hofer");
+        var sent = send(lena, Map.of("body", "Meine Tochter ist krank."))
+                .expectStatus().isCreated()
+                .expectBody(Map.class).returnResult().getResponseBody();
+
+        var stored = jdbc.sql("""
+                select serialized_event from event_publication
+                where event_type = :type and serialized_event like '%' || :messageId || '%'
+                """)
+                .param("type", MessageSent.class.getName())
+                .param("messageId", sent.get("id"))
+                .query(String.class).list();
+
+        assertThat(stored).isNotEmpty().noneSatisfy(event -> assertThat(event).contains("Tochter"));
+    }
+
+    @Test
     void theInboxListsTheMostRecentConversationFirst() {
         var lena = activeWorker("Lena", "Hofer");
         var jakob = activeWorker("Jakob", "Steiner");
