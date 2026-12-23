@@ -93,8 +93,8 @@ class SessionService implements Sessions {
 
     /**
      * Whether the account behind an access token may still use it. Checked on every request of a
-     * client user, so deactivating them or switching the portal off ends their access at once
-     * instead of when the token expires.
+     * client user or worker, so deactivating a client user, switching the portal off or deleting a
+     * worker's account ends the access at once instead of when the token expires.
      */
     boolean admitted(UUID accountId) {
         return accounts.findById(accountId)

@@ -9,6 +9,7 @@ import 'package:built_value/serializer.dart';
 import 'package:dio/dio.dart';
 
 import 'package:shiftboard_api/src/api_util.dart';
+import 'package:shiftboard_api/src/model/account_deletion_request.dart';
 import 'package:shiftboard_api/src/model/problem.dart';
 import 'package:shiftboard_api/src/model/worker.dart';
 import 'package:shiftboard_api/src/model/worker_page.dart';
@@ -189,6 +190,79 @@ class WorkersApi {
       statusMessage: _response.statusMessage,
       extra: _response.extra,
     );
+  }
+
+  /// Delete the worker&#39;s own account
+  /// Takes effect at once and can&#39;t be undone. Every session ends, the email address is free for a new signup, and the worker&#39;s personal data and conversation are removed. Spots, requests and waitlist places on shifts that have not started end. Past claims stay, under a placeholder name. Open to workers of any status.  Refused with &#x60;hours_not_approved&#x60; while the worker has a confirmed spot on a shift that has started and the agency has not approved the hours.  Field error codes: &#x60;required&#x60;, &#x60;incorrect&#x60; (not the account&#39;s password).  Error codes: &#x60;validation_failed&#x60; (400, with &#x60;errors&#x60;), &#x60;forbidden&#x60; (403), &#x60;hours_not_approved&#x60; (409), &#x60;too_many_attempts&#x60; (429).
+  ///
+  /// Parameters:
+  /// * [accountDeletionRequest]
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future]
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<void>> deleteMyAccount({
+    required AccountDeletionRequest accountDeletionRequest,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/worker/account/delete';
+    final _options = Options(
+      method: r'POST',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      contentType: 'application/json',
+      validateStatus: validateStatus,
+    );
+
+    dynamic _bodyData;
+
+    try {
+      const _type = FullType(AccountDeletionRequest);
+      _bodyData =
+          _serializers.serialize(accountDeletionRequest, specifiedType: _type);
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    return _response;
   }
 
   /// List the agency&#39;s workers

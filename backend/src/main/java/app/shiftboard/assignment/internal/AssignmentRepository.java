@@ -10,6 +10,7 @@ import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 
@@ -62,6 +63,18 @@ interface AssignmentRepository extends Repository<Assignment, UUID> {
             order by a.startsAt, a.id
             """)
     List<UUID> findShiftIdsStartingAfter(UUID workerId, Collection<AssignmentStatus> statuses, Instant after);
+
+    /** Whether the worker held a confirmed spot on a shift that has started and has no approved hours for it. */
+    @Query("""
+            select count(a) > 0 from Assignment a
+            where a.workerId = :workerId and a.status in :statuses and a.startsAt <= :now
+              and a.hoursApprovedAt is null
+            """)
+    boolean hasWorkedWithoutHours(UUID workerId, Collection<AssignmentStatus> statuses, Instant now);
+
+    @Modifying
+    @Query("update Assignment a set a.reason = null where a.workerId = :workerId and a.reason is not null")
+    int clearReasons(UUID workerId);
 
     // The finders below lock the rows they return, so that two concurrent changes of one claim,
     // such as an approval and a rejection, run one after the other and the second sees the first.

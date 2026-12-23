@@ -15,19 +15,32 @@ interface WorkerRepository extends Repository<Worker, UUID> {
 
     Worker save(Worker worker);
 
+    Worker saveAndFlush(Worker worker);
+
     Optional<Worker> findByUserAccountId(UUID userAccountId);
 
+    /** Deleted workers included. */
     List<Worker> findAllById(Iterable<UUID> ids);
 
     @Query("select w.id from Worker w where w.status = :status and w.notificationsPaused = false")
     List<UUID> findIdsByStatusAndNotificationsPausedFalse(WorkerStatus status);
 
-    Page<Worker> findAll(Pageable pageable);
+    Page<Worker> findByDeletedAtIsNull(Pageable pageable);
 
-    Page<Worker> findByStatus(WorkerStatus status, Pageable pageable);
+    Page<Worker> findByStatusAndDeletedAtIsNull(WorkerStatus status, Pageable pageable);
 
     /** Locks the row, so that two concurrent decisions on the same signup run one after the other. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("select w from Worker w where w.id = :id")
+    @Query("select w from Worker w where w.id = :id and w.deletedAt is null")
     Optional<Worker> findByIdForUpdate(UUID id);
+
+    /** Like {@link #findByIdForUpdate}, by the worker's account. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select w from Worker w where w.userAccountId = :userAccountId")
+    Optional<Worker> findByUserAccountIdForUpdate(UUID userAccountId);
+
+    /** The worker, unless deleted, with a shared lock that keeps them from being deleted. */
+    @Lock(LockModeType.PESSIMISTIC_READ)
+    @Query("select w from Worker w where w.id = :id and w.deletedAt is null")
+    Optional<Worker> findByIdForShare(UUID id);
 }

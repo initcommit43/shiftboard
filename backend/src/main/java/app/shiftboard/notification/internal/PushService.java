@@ -7,8 +7,10 @@ import app.shiftboard.agency.TenantContext;
 import app.shiftboard.identity.WorkerProfileProvider;
 import app.shiftboard.notification.internal.PushSender.PushMessage;
 import app.shiftboard.system.ApiException;
+import app.shiftboard.worker.Workers;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -23,16 +25,29 @@ class PushService {
 
     private final WorkerProfileProvider workerProfiles;
 
-    PushService(PushTokenRepository tokens, PushSender sender, WorkerProfileProvider workerProfiles) {
+    private final Workers workers;
+
+    PushService(PushTokenRepository tokens, PushSender sender, WorkerProfileProvider workerProfiles, Workers workers) {
         this.tokens = tokens;
         this.sender = sender;
         this.workerProfiles = workerProfiles;
+        this.workers = workers;
     }
 
     /** Pending workers register too, so that the approval can reach them later. */
     @Transactional
     void register(UUID accountId, String token, String platform) {
-        tokens.register(TenantContext.require(), worker(accountId), token, platform);
+        var workerId = worker(accountId);
+        if (!workers.existsAndLock(workerId)) {
+            throw forbidden();
+        }
+        tokens.register(TenantContext.require(), workerId, token, platform);
+    }
+
+    /** Forgets every device of the worker. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    void forget(UUID workerId) {
+        tokens.deleteByWorkerId(workerId);
     }
 
     @Transactional
@@ -58,7 +73,11 @@ class PushService {
 
     private UUID worker(UUID accountId) {
         return workerProfiles.findByAccountId(accountId)
-                .orElseThrow(() -> new ApiException(HttpStatus.FORBIDDEN, "forbidden", "Access is denied."))
+                .orElseThrow(PushService::forbidden)
                 .id();
+    }
+
+    private static ApiException forbidden() {
+        return new ApiException(HttpStatus.FORBIDDEN, "forbidden", "Access is denied.");
     }
 }

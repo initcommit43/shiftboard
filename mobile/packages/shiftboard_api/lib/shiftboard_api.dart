@@ -28,6 +28,7 @@ export 'package:shiftboard_api/src/api/waitlist_api.dart';
 export 'package:shiftboard_api/src/api/worker_shifts_api.dart';
 export 'package:shiftboard_api/src/api/workers_api.dart';
 
+export 'package:shiftboard_api/src/model/account_deletion_request.dart';
 export 'package:shiftboard_api/src/model/agency_features.dart';
 export 'package:shiftboard_api/src/model/agency_settings.dart';
 export 'package:shiftboard_api/src/model/agency_summary.dart';
