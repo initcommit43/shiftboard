@@ -14,6 +14,7 @@ Deleting an account anonymizes the worker and keeps their past assignments (ADR 
 - **The worker's access token stops working at once.** The API looks the account up on every request of a worker, as it does for client users.
 - **Open hours block the deletion.** While a shift with a confirmed spot has started and its hours are not approved, the agency still needs to know whom to pay.
 - **The worker confirms with their password.** Wrong attempts are limited like failed logins.
+- **A dispatcher can delete an active or inactive worker who asks for it**, with the same result and the same block for open hours. A pending signup is rejected first.
 
 ## Consequences
 

@@ -127,11 +127,16 @@ class Worker {
         qualificationIds.clear();
     }
 
-    private boolean change(WorkerStatus target) {
+    /** The agency changes or deletes a worker only once it has decided on their signup. */
+    void requireDecided() {
         if (status == WorkerStatus.PENDING) {
             throw new ApiException(
                     HttpStatus.CONFLICT, "worker_pending", "The signup of this worker has not been decided yet.");
         }
+    }
+
+    private boolean change(WorkerStatus target) {
+        requireDecided();
         var changed = status != target;
         status = target;
         return changed;
