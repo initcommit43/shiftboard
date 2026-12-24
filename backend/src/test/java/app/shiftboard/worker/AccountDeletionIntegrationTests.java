@@ -19,7 +19,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
-/** A worker deletes their own account (ADR 0017, ADR 0036). */
+/** A worker's account is deleted, by themselves or by a dispatcher (ADR 0017, ADR 0036). */
 class AccountDeletionIntegrationTests extends IntegrationTest {
 
     static final Instant IN_THREE_DAYS = Instant.now().plus(Duration.ofDays(3)).truncatedTo(ChronoUnit.SECONDS);
@@ -175,10 +175,94 @@ class AccountDeletionIntegrationTests extends IntegrationTest {
         expectProblem(post("/api/v1/workers/" + workerId + "/reactivate", dispatcher), 404, "worker_not_found");
     }
 
+    @Test
+    void aDispatcherDeletesAWorkerWithTheSameResult() {
+        var email = TestData.email();
+        var worker = signUp(agency.signupCode(), email);
+        var workerId = workerId(worker);
+        var accountId = accountId(workerId);
+        post("/api/v1/workers/" + workerId + "/approve", dispatcher).expectStatus().isOk();
+        post("/api/v1/worker/conversation/messages", worker, Map.of("body", "Bitte löscht mein Konto."))
+                .expectStatus().isCreated();
+        var shiftId = publish("Staplerfahrer:in", IN_THREE_DAYS, 1);
+        claim(shiftId, worker);
+
+        deleteAsAgency(workerId, dispatcher).expectStatus().isNoContent();
+
+        get("/api/v1/me", worker).expectStatus().isUnauthorized();
+        assertThat(rowsContaining(email)).isEmpty();
+        assertThat(count("user_account", "id", accountId)).isZero();
+        assertThat(count("conversation", "worker_id", workerId)).isZero();
+        assertThat(jdbc.sql("select first_name || ' ' || last_name from worker where id = ?").param(workerId)
+                .query(String.class).single()).isEqualTo("Gelöschte:r Mitarbeiter:in");
+        assertThat(jdbc.sql("select taken_slots from shift where id = ?").param(shiftId)
+                .query(Integer.class).single()).isZero();
+        get("/api/v1/workers", dispatcher).expectStatus().isOk()
+                .expectBody().jsonPath("$.totalElements").isEqualTo(0);
+        expectProblem(deleteAsAgency(workerId, dispatcher), 404, "worker_not_found");
+    }
+
+    @Test
+    void aDispatcherDeletesAnInactiveWorker() {
+        var workerId = workerId(activeWorker());
+        post("/api/v1/workers/" + workerId + "/deactivate", dispatcher).expectStatus().isOk();
+
+        deleteAsAgency(workerId, dispatcher).expectStatus().isNoContent();
+
+        get("/api/v1/workers?status=INACTIVE", dispatcher).expectStatus().isOk()
+                .expectBody().jsonPath("$.totalElements").isEqualTo(0);
+    }
+
+    @Test
+    void aDispatcherIsRefusedWhileHoursAreNotApproved() {
+        var worker = activeWorker();
+        var workerId = workerId(worker);
+        var shiftId = startedShift(worker);
+
+        expectProblem(deleteAsAgency(workerId, dispatcher), 409, "hours_not_approved");
+
+        get("/api/v1/me", worker).expectStatus().isOk();
+        approveHours(shiftId, workerId);
+        deleteAsAgency(workerId, dispatcher).expectStatus().isNoContent();
+    }
+
+    @Test
+    void aPendingSignupIsDecidedBeforeADispatcherDeletesIt() {
+        var worker = signUp(agency.signupCode(), TestData.email());
+        var workerId = workerId(worker);
+
+        expectProblem(deleteAsAgency(workerId, dispatcher), 409, "worker_pending");
+
+        get("/api/v1/me", worker).expectStatus().isOk();
+        post("/api/v1/workers/" + workerId + "/reject", dispatcher).expectStatus().isOk();
+        deleteAsAgency(workerId, dispatcher).expectStatus().isNoContent();
+    }
+
+    @Test
+    void onlyTheWorkersOwnAgencyDeletesThem() {
+        var worker = activeWorker();
+        var workerId = workerId(worker);
+        var otherAgency = data.agency("Alpen Personal");
+        var otherDispatcher = login(data.account(otherAgency, Role.DISPATCHER), DASHBOARD);
+
+        expectProblem(deleteAsAgency(workerId, otherDispatcher), 404, "worker_not_found");
+        expectProblem(deleteAsAgency(workerId, worker), 403, "forbidden");
+
+        get("/api/v1/me", worker).expectStatus().isOk();
+        get("/api/v1/workers?status=ACTIVE", dispatcher).expectStatus().isOk()
+                .expectBody().jsonPath("$.totalElements").isEqualTo(1);
+    }
+
     // --- helpers ----------------------------------------------------------------------------
 
     RestTestClient.ResponseSpec delete(TokenPair worker) {
         return post("/api/v1/worker/account/delete", worker, Map.of("password", TestData.PASSWORD));
+    }
+
+    RestTestClient.ResponseSpec deleteAsAgency(UUID workerId, TokenPair tokens) {
+        return client.delete().uri("/api/v1/workers/" + workerId)
+                .headers(headers -> headers.setBearerAuth(tokens.accessToken()))
+                .exchange();
     }
 
     TokenPair activeWorker() {

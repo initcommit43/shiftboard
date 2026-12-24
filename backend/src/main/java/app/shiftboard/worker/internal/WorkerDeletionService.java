@@ -43,6 +43,16 @@ class WorkerDeletionService {
                         HttpStatus.NOT_FOUND, "worker_not_found", "The account is already deleted.")));
     }
 
+    /** A dispatcher deletes the account of a worker who asked for it. */
+    @Transactional
+    void deleteOnRequest(UUID workerId) {
+        var worker = workers.findByIdForUpdate(workerId)
+                .orElseThrow(() -> new ApiException(
+                        HttpStatus.NOT_FOUND, "worker_not_found", "The agency has no worker with this id."));
+        worker.requireDecided();
+        delete(worker);
+    }
+
     private void delete(Worker worker) {
         if (openHours.existFor(worker.getId())) {
             throw new ApiException(

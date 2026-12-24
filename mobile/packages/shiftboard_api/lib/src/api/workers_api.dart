@@ -265,6 +265,62 @@ class WorkersApi {
     return _response;
   }
 
+  /// Delete a worker&#39;s account on request
+  /// For an active or inactive worker who asks the agency to delete their account. Has the same result as when the worker deletes it in the app: it takes effect at once and can&#39;t be undone. Dispatchers and admins only.  Refused with &#x60;hours_not_approved&#x60; while the worker has a confirmed spot on a shift that has started and the agency has not approved the hours.  Error codes: &#x60;forbidden&#x60; (403), &#x60;worker_not_found&#x60; (404, also when already deleted), &#x60;worker_pending&#x60; (409, approve or reject the signup first), &#x60;hours_not_approved&#x60; (409).
+  ///
+  /// Parameters:
+  /// * [workerId]
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future]
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<void>> deleteWorker({
+    required String workerId,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/workers/{workerId}'.replaceAll(
+        '{' r'workerId' '}',
+        encodeQueryParameter(_serializers, workerId, const FullType(String))
+            .toString());
+    final _options = Options(
+      method: r'DELETE',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    return _response;
+  }
+
   /// List the agency&#39;s workers
   /// Dispatchers and admins only. Sorted by signup time, oldest first.  Error codes: &#x60;forbidden&#x60; (403).
   ///
