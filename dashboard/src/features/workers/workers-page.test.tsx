@@ -69,6 +69,65 @@ describe('worker pool', () => {
     expect(await screen.findByText('Niemand ist inaktiv')).toBeInTheDocument()
   })
 
+  it.each([
+    { page: '/workers', name: 'Lena Hofer', id: lena.id, empty: 'Niemand ist aktiv' },
+    { page: '/workers?status=inactive', name: 'Jakob Steiner', id: jakob.id, empty: 'Niemand ist inaktiv' },
+  ])('deletes $name after a confirmation that says it is final', async ({ page, name, id, empty }) => {
+    const user = userEvent.setup()
+    renderApp(page)
+
+    await user.click(await screen.findByRole('button', { name: `${name} löschen` }))
+    const dialog = within(await screen.findByRole('alertdialog'))
+    expect(dialog.getByText(/lässt sich nicht rückgängig machen/)).toBeInTheDocument()
+    expect(api.count(`DELETE /workers/${id}`)).toBe(0)
+    await user.click(dialog.getByRole('button', { name: 'Endgültig löschen' }))
+
+    expect(await screen.findByText(`${name} ist gelöscht`)).toBeInTheDocument()
+    expect(await screen.findByText(empty)).toBeInTheDocument()
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(api.count(`DELETE /workers/${id}`)).toBe(1)
+  })
+
+  it('does not delete when the confirmation is cancelled', async () => {
+    const user = userEvent.setup()
+    renderApp('/workers')
+
+    await user.click(await screen.findByRole('button', { name: 'Lena Hofer löschen' }))
+    await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Abbrechen' }))
+
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(api.count(`DELETE /workers/${lena.id}`)).toBe(0)
+  })
+
+  it('says why a worker with open hours cannot be deleted and leads to the hours', async () => {
+    const user = userEvent.setup()
+    api.respondOnce(`DELETE /workers/${lena.id}`, problem(409, 'hours_not_approved'))
+    const { router } = renderApp('/workers')
+
+    await user.click(await screen.findByRole('button', { name: 'Lena Hofer löschen' }))
+    const dialog = within(await screen.findByRole('alertdialog'))
+    await user.click(dialog.getByRole('button', { name: 'Endgültig löschen' }))
+
+    expect(await dialog.findByRole('alert')).toHaveTextContent(/Stunden, die nicht freigegeben sind/)
+    await user.click(dialog.getByRole('link', { name: 'Zu den Stunden' }))
+    expect(router.state.location.pathname).toBe('/hours')
+  })
+
+  it('reloads the list when the worker was already deleted', async () => {
+    const user = userEvent.setup()
+    renderApp('/workers')
+
+    await user.click(await screen.findByRole('button', { name: 'Lena Hofer löschen' }))
+    api.pool = []
+    await user.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Endgültig löschen' }),
+    )
+
+    expect(await screen.findByText(/Diese Person gibt es nicht mehr/)).toBeInTheDocument()
+    expect(await screen.findByText('Niemand ist aktiv')).toBeInTheDocument()
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+  })
+
   it('says when the change failed and loads the list again', async () => {
     const user = userEvent.setup()
     api.respondOnce(`POST /workers/${jakob.id}/reactivate`, problem(500, 'internal_error'))

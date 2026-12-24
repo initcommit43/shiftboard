@@ -1503,6 +1503,15 @@ data: ${JSON.stringify(ConversationEventToJSON(notice))}
       api.pool = api.pool.map((it) => (it === found ? changed : it))
       return json(WorkerToJSON(changed))
     }
+    const deletion = /^DELETE \/workers\/([^/]+)$/.exec(route)
+    if (deletion) {
+      const found = api.pool.find((it) => it.id === deletion[1])
+      if (!found) {
+        return problem(404, 'worker_not_found')
+      }
+      api.pool = api.pool.filter((it) => it !== found)
+      return new Response(null, { status: 204 })
+    }
     const decision = /^POST \/workers\/([^/]+)\/(approve|reject)$/.exec(route)
     if (decision) {
       const decided = api.pending.find((it) => it.id === decision[1])

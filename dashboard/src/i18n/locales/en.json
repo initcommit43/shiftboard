@@ -242,7 +242,7 @@
     "too_many_attempts": "Too many login attempts. Try again in a few minutes.",
     "unauthenticated": "Your session has expired. Please log in again.",
     "forbidden": "You don't have permission to do that.",
-    "worker_not_found": "This signup no longer exists. The list has been updated.",
+    "worker_not_found": "This person no longer exists. The list has been updated.",
     "worker_not_pending": "This signup has already been handled. The list has been updated.",
     "validation_failed": "Please check the marked fields.",
     "shift_not_found": "This shift no longer exists. The list has been updated.",
@@ -275,7 +275,8 @@
     "setup_code_invalid": "This link is invalid, has expired or was already used. Please ask the agency for a new one.",
     "staff_request_not_found": "This request no longer exists. The list has been updated.",
     "staff_request_not_open": "This request has already been handled or withdrawn. The list has been updated.",
-    "worker_pending": "This signup hasn't been decided yet. You'll find it under Signups."
+    "worker_pending": "This signup hasn't been decided yet. You'll find it under Signups.",
+    "hours_not_approved": "Some hours haven't been approved yet. Approve them first, then you can delete the account."
   },
   "hours": {
     "amount": "{{hours}} h",
@@ -1112,6 +1113,16 @@
       "actionNamed": "Reactivate {{name}}",
       "done": "{{name}} is active again",
       "doneDescription": "They see open shifts again."
+    },
+    "delete": {
+      "action": "Delete",
+      "actionNamed": "Delete {{name}}",
+      "title": "Permanently delete {{name}}?",
+      "description": "This can't be undone. The account, personal data and conversation are deleted, and spots on upcoming shifts become free. Past shifts are kept without the name.",
+      "toHours": "Go to hours",
+      "keep": "Cancel",
+      "confirm": "Delete permanently",
+      "done": "{{name}} is deleted"
     }
   }
 }

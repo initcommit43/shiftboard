@@ -242,7 +242,7 @@
     "too_many_attempts": "Zu viele Anmeldeversuche. Versuche es in einigen Minuten noch einmal.",
     "unauthenticated": "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.",
     "forbidden": "Dafür fehlt dir die Berechtigung.",
-    "worker_not_found": "Diese Anmeldung gibt es nicht mehr. Die Liste wurde aktualisiert.",
+    "worker_not_found": "Diese Person gibt es nicht mehr. Die Liste wurde aktualisiert.",
     "worker_not_pending": "Diese Anmeldung wurde bereits bearbeitet. Die Liste wurde aktualisiert.",
     "validation_failed": "Bitte prüfe die markierten Felder.",
     "shift_not_found": "Diese Schicht gibt es nicht mehr. Die Liste wurde aktualisiert.",
@@ -275,7 +275,8 @@
     "setup_code_invalid": "Dieser Link ist ungültig, abgelaufen oder wurde schon verwendet. Bitte die Agentur um einen neuen.",
     "staff_request_not_found": "Diese Anfrage gibt es nicht mehr. Die Liste wurde aktualisiert.",
     "staff_request_not_open": "Diese Anfrage wurde schon bearbeitet oder zurückgezogen. Die Liste wurde aktualisiert.",
-    "worker_pending": "Über diese Anmeldung wurde noch nicht entschieden. Du findest sie unter „Anmeldungen“."
+    "worker_pending": "Über diese Anmeldung wurde noch nicht entschieden. Du findest sie unter „Anmeldungen“.",
+    "hours_not_approved": "Es gibt noch Stunden, die nicht freigegeben sind. Gib sie zuerst frei, dann lässt sich das Konto löschen."
   },
   "hours": {
     "amount": "{{hours}} Std.",
@@ -1112,6 +1113,16 @@
       "actionNamed": "{{name}} wieder aktivieren",
       "done": "{{name}} ist wieder aktiv",
       "doneDescription": "Die Person sieht wieder offene Schichten."
+    },
+    "delete": {
+      "action": "Löschen",
+      "actionNamed": "{{name}} löschen",
+      "title": "{{name}} endgültig löschen?",
+      "description": "Das lässt sich nicht rückgängig machen. Konto, persönliche Daten und Unterhaltung werden gelöscht, Plätze bei kommenden Schichten werden frei. Vergangene Schichten bleiben ohne den Namen erhalten.",
+      "toHours": "Zu den Stunden",
+      "keep": "Abbrechen",
+      "confirm": "Endgültig löschen",
+      "done": "{{name}} ist gelöscht"
     }
   }
 }
