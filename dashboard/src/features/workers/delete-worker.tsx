@@ -17,6 +17,7 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
+import { sinceLastMonth } from '@/features/hours/period'
 
 import { fullName, useDeleteWorker } from './queries'
 
@@ -59,7 +60,10 @@ export function DeleteWorker({ worker }: { worker: Worker }) {
             <CircleAlert aria-hidden />
             <AlertTitle>{errorMessage(t, remove.error)}</AlertTitle>
             {hoursOpen && (
-              <Link to="/hours" className="col-start-2 justify-self-start underline">
+              <Link
+                to={{ pathname: '/hours', search: new URLSearchParams(sinceLastMonth(new Date())).toString() }}
+                className="col-start-2 justify-self-start underline"
+              >
                 {t('workers.delete.toHours')}
               </Link>
             )}

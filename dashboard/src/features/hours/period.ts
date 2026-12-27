@@ -11,6 +11,11 @@ export function lastMonth(now: Date) {
   }
 }
 
+/** From the first day of last month up to today: where hours that are still open usually are. */
+export function sinceLastMonth(now: Date) {
+  return { from: lastMonth(now).from, to: dateOf(now) }
+}
+
 /**
  * The points in time a period of days spans, in the time zone of the browser: from the start
  * of its first day up to the start of the day after its last. Null when it is not a period.

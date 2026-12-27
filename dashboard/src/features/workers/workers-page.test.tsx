@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import { WorkerStatus } from '@/api/generated'
+import { sinceLastMonth } from '@/features/hours/period'
 import { installFakeApi, jakob, lena, mira, problem } from '@/test/fake-api'
 import { renderApp } from '@/test/render'
 
@@ -111,6 +112,9 @@ describe('worker pool', () => {
     expect(await dialog.findByRole('alert')).toHaveTextContent(/Stunden, die nicht freigegeben sind/)
     await user.click(dialog.getByRole('link', { name: 'Zu den Stunden' }))
     expect(router.state.location.pathname).toBe('/hours')
+    // Without a period the page shows last month only and would hide this month's open hours.
+    const { from, to } = sinceLastMonth(new Date())
+    expect(router.state.location.search).toBe(`?from=${from}&to=${to}`)
   })
 
   it('reloads the list when the worker was already deleted', async () => {
