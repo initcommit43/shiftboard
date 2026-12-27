@@ -184,7 +184,7 @@ describe('pending signups', () => {
     )
 
     expect(
-      await screen.findByText('Diese Anmeldung gibt es nicht mehr. Die Liste wurde aktualisiert.'),
+      await screen.findByText('Diese Person gibt es nicht mehr. Die Liste wurde aktualisiert.'),
     ).toBeInTheDocument()
     await waitFor(() => {
       expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()

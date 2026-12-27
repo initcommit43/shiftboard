@@ -17,6 +17,7 @@ import {
 import { initials } from '@/lib/initials'
 
 import { DeactivateWorker } from './deactivate-worker'
+import { DeleteWorker } from './delete-worker'
 import { fullName, useReactivateWorker } from './queries'
 
 function WorkerTableFrame({ children }: { children: ReactNode }) {
@@ -76,9 +77,10 @@ function WorkerRow({ worker }: { worker: Worker }) {
         </div>
       </TableCell>
       <TableCell>
-        <div className="flex justify-end">
+        <div className="flex items-center justify-end gap-1">
           {worker.status === WorkerStatus.ACTIVE && <DeactivateWorker worker={worker} />}
           {worker.status === WorkerStatus.INACTIVE && <ReactivateWorker worker={worker} />}
+          <DeleteWorker worker={worker} />
         </div>
       </TableCell>
     </TableRow>
@@ -131,8 +133,9 @@ export function WorkerTableSkeleton() {
               <Skeleton className="h-6.5 w-24 rounded-full" />
             </TableCell>
             <TableCell>
-              <div className="flex justify-end">
+              <div className="flex items-center justify-end gap-1">
                 <Skeleton className="h-9 w-28 rounded-full" />
+                <Skeleton className="size-9 rounded-full" />
               </div>
             </TableCell>
           </TableRow>
