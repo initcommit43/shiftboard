@@ -8,11 +8,14 @@ import java.util.UUID;
 import app.shiftboard.agency.QualificationSummary;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -24,8 +27,11 @@ class WorkerController {
 
     private final WorkerService workerService;
 
-    WorkerController(WorkerService workerService) {
+    private final WorkerDeletionService deletion;
+
+    WorkerController(WorkerService workerService, WorkerDeletionService deletion) {
         this.workerService = workerService;
+        this.deletion = deletion;
     }
 
     @GetMapping
@@ -54,6 +60,12 @@ class WorkerController {
     @PostMapping("/{workerId}/reactivate")
     WorkerResponse reactivate(@PathVariable UUID workerId) {
         return workerService.reactivate(workerId);
+    }
+
+    @DeleteMapping("/{workerId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void delete(@PathVariable UUID workerId) {
+        deletion.deleteOnRequest(workerId);
     }
 
     record WorkerResponse(

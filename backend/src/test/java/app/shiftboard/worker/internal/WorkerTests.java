@@ -109,6 +109,19 @@ class WorkerTests {
         assertThat(worker.getStatus()).isEqualTo(WorkerStatus.PENDING);
     }
 
+    @Test
+    void onlyAPendingSignupIsUndecided() {
+        var worker = pendingWorker();
+
+        assertThatExceptionOfType(ApiException.class).isThrownBy(worker::requireDecided)
+                .satisfies(e -> assertThat(e.getCode()).isEqualTo("worker_pending"));
+
+        worker.reject();
+        worker.requireDecided();
+        worker.reactivate();
+        worker.requireDecided();
+    }
+
     private static Worker pendingWorker() {
         return new Worker(UUID.randomUUID(), "Jakob", "Steiner", LocalDate.of(1988, 11, 2), "+43 660 5550102");
     }

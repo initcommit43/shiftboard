@@ -366,6 +366,39 @@ paths:
         default:
           $ref: "#/components/responses/Problem"
 
+  /workers/{workerId}:
+    parameters:
+      - $ref: "#/components/parameters/WorkerId"
+    delete:
+      operationId: deleteWorker
+      tags: [workers]
+      summary: Delete a worker's account on request
+      description: |
+        For an active or inactive worker who asks the agency to delete their
+        account. Has the same result as when the worker deletes it in the app:
+        it takes effect at once and can't be undone. Dispatchers and admins
+        only.
+
+        Refused with `hours_not_approved` while the worker has a confirmed spot
+        on a shift that has started and the agency has not approved the hours.
+
+        Error codes: `forbidden` (403), `worker_not_found` (404, also when
+        already deleted), `worker_pending` (409, approve or reject the signup
+        first), `hours_not_approved` (409).
+      responses:
+        "204":
+          description: The account is deleted.
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+        default:
+          $ref: "#/components/responses/Problem"
+
   /workers/{workerId}/approve:
     parameters:
       - $ref: "#/components/parameters/WorkerId"

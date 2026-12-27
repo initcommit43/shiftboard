@@ -60,6 +60,13 @@ export interface DeleteMyAccountRequest {
     accountDeletionRequest: AccountDeletionRequest;
 }
 
+export interface DeleteWorkerRequest {
+    /**
+     * 
+     */
+    workerId: string;
+}
+
 export interface ListWorkersRequest {
     /**
      * Only workers with this status.
@@ -258,6 +265,60 @@ export class WorkersApi extends runtime.BaseAPI {
      */
     async deleteMyAccount(requestParameters: DeleteMyAccountRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
         await this.deleteMyAccountRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     * Creates request options for deleteWorker without sending the request
+     */
+    async deleteWorkerRequestOpts(requestParameters: DeleteWorkerRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['workerId'] == null) {
+            throw new runtime.RequiredError(
+                'workerId',
+                'Required parameter "workerId" was null or undefined when calling deleteWorker().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/workers/{workerId}`;
+        urlPath = urlPath.replace('{workerId}', encodeURIComponent(String(requestParameters['workerId'])));
+
+        return {
+            path: urlPath,
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * For an active or inactive worker who asks the agency to delete their account. Has the same result as when the worker deletes it in the app: it takes effect at once and can\'t be undone. Dispatchers and admins only.  Refused with `hours_not_approved` while the worker has a confirmed spot on a shift that has started and the agency has not approved the hours.  Error codes: `forbidden` (403), `worker_not_found` (404, also when already deleted), `worker_pending` (409, approve or reject the signup first), `hours_not_approved` (409). 
+     * Delete a worker\'s account on request
+     */
+    async deleteWorkerRaw(requestParameters: DeleteWorkerRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const requestOptions = await this.deleteWorkerRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * For an active or inactive worker who asks the agency to delete their account. Has the same result as when the worker deletes it in the app: it takes effect at once and can\'t be undone. Dispatchers and admins only.  Refused with `hours_not_approved` while the worker has a confirmed spot on a shift that has started and the agency has not approved the hours.  Error codes: `forbidden` (403), `worker_not_found` (404, also when already deleted), `worker_pending` (409, approve or reject the signup first), `hours_not_approved` (409). 
+     * Delete a worker\'s account on request
+     */
+    async deleteWorker(requestParameters: DeleteWorkerRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.deleteWorkerRaw(requestParameters, initOverrides);
     }
 
     /**
