@@ -192,9 +192,9 @@
   "@signupSubmitting": {
     "description": "Label of the signup button while the request is running."
   },
-  "signupPrivacyNote": "Deine Angaben werden an {agency} übermittelt und nur für die Schichtvergabe verwendet.",
+  "signupPrivacyNote": "Deine Angaben gehen an {agency}. Was damit passiert, steht in der",
   "@signupPrivacyNote": {
-    "description": "Privacy note below the signup button.",
+    "description": "Below the signup form, followed by the link to the privacy notice.",
     "placeholders": {
       "agency": {
         "type": "String",
@@ -1118,5 +1118,132 @@
   "waitlistErrorNotWaiting": "Du stehst nicht mehr auf der Warteliste. Vielleicht bist du gerade nachgerückt.",
   "@waitlistErrorNotWaiting": {
     "description": "Leaving failed: the worker was no longer waiting, for example because they moved up."
+  },
+  "privacyTitle": "Datenschutzerklärung",
+  "@privacyTitle": {
+    "description": "Title of the privacy notice, and the link that opens it."
+  },
+  "privacyControllerTitle": "Wer verantwortlich ist",
+  "@privacyControllerTitle": {
+    "description": "Section title in the privacy notice."
+  },
+  "privacyController": "{agency} ist für deine Daten in dieser App verantwortlich.",
+  "@privacyController": {
+    "description": "Privacy notice.",
+    "placeholders": {
+      "agency": {
+        "type": "String"
+      }
+    }
+  },
+  "privacyControllerDetails": "[Anschrift der Agentur]\n[E-Mail-Adresse für Fragen zum Datenschutz]",
+  "@privacyControllerDetails": {
+    "description": "Placeholder until the agency's details are configured."
+  },
+  "privacyDataTitle": "Was gespeichert wird und wozu",
+  "@privacyDataTitle": {
+    "description": "Section title in the privacy notice."
+  },
+  "privacyDataProfile": "Name, Geburtsdatum, E-Mail-Adresse, Telefonnummer und Qualifikationen: damit {agency} dich anstellen, einteilen und erreichen kann.",
+  "@privacyDataProfile": {
+    "description": "Privacy notice: profile data.",
+    "placeholders": {
+      "agency": {
+        "type": "String"
+      }
+    }
+  },
+  "privacyDataLogin": "Dein Passwort, aber nur als Prüfwert, aus dem es niemand ablesen kann: damit nur du dich anmelden kannst.",
+  "@privacyDataLogin": {
+    "description": "Privacy notice: login data."
+  },
+  "privacyDataShifts": "Deine Anfragen, Plätze, Wartelistenplätze und Absagen, ob du bei einer Schicht gefehlt hast und warum die Agentur dich von einer Schicht genommen hat: um Schichten zu besetzen.",
+  "@privacyDataShifts": {
+    "description": "Privacy notice: shift data."
+  },
+  "privacyDataHours": "Wann du ein- und auscheckst, deine Arbeitszeit und Pausen: für die Abrechnung. Dein Standort wird dabei nicht erfasst.",
+  "@privacyDataHours": {
+    "description": "Privacy notice: hours."
+  },
+  "privacyDataMessages": "Deine Nachrichten mit {agency} und wann sie gelesen wurden: damit ihr euch absprechen könnt.",
+  "@privacyDataMessages": {
+    "description": "Privacy notice: chat.",
+    "placeholders": {
+      "agency": {
+        "type": "String"
+      }
+    }
+  },
+  "privacyDataDevice": "Eine Kennung deines Geräts, wenn du Benachrichtigungen erlaubst: um sie dir zu schicken.",
+  "@privacyDataDevice": {
+    "description": "Privacy notice: push token."
+  },
+  "privacyDataNetwork": "Deine IP-Adresse, nur für kurze Zeit: um zu viele Anmeldeversuche und Anfragen abzuwehren.",
+  "@privacyDataNetwork": {
+    "description": "Privacy notice: rate limiting."
+  },
+  "privacyAccessTitle": "Wer deine Daten sieht",
+  "@privacyAccessTitle": {
+    "description": "Section title in the privacy notice."
+  },
+  "privacyAccessAgency": "Das Team von {agency} sieht dein Profil, deine Schichten, Stunden und Nachrichten. Freigegebene Stunden kann es für die Lohnabrechnung exportieren.",
+  "@privacyAccessAgency": {
+    "description": "Privacy notice: staff access.",
+    "placeholders": {
+      "agency": {
+        "type": "String"
+      }
+    }
+  },
+  "privacyAccessClients": "Kunden, bei denen du eine bestätigte Schicht hast, können deinen Namen sehen. Deine Kontaktdaten und dein Stundenlohn werden ihnen in shiftboard nicht angezeigt.",
+  "@privacyAccessClients": {
+    "description": "Privacy notice: client access."
+  },
+  "privacyAccessWorkers": "Andere Mitarbeiter:innen sehen nur, wie viele Plätze vergeben sind, nicht an wen.",
+  "@privacyAccessWorkers": {
+    "description": "Privacy notice: no access for other workers."
+  },
+  "privacyAccessPush": "Benachrichtigungen laufen mit ihrem Text und der Kennung deines Geräts über Google, auf iPhones auch über Apple.",
+  "@privacyAccessPush": {
+    "description": "Privacy notice: push providers."
+  },
+  "privacyAccessContact": "Du siehst bei Schichten den Namen und, falls hinterlegt, die Telefonnummer deiner Ansprechperson. Verwende sie nur für deine Arbeit.",
+  "@privacyAccessContact": {
+    "description": "Privacy notice: staff data shown to the worker."
+  },
+  "privacyDeletionTitle": "Wie lange und wie du löschst",
+  "@privacyDeletionTitle": {
+    "description": "Section title in the privacy notice."
+  },
+  "privacyRetention": "Deine Daten bleiben gespeichert, bis dein Konto gelöscht wird. Vergangene Schichten bleiben danach erhalten, aber ohne deinen Namen. Bereits exportierte Abrechnungen bewahrt {agency} selbst auf.",
+  "@privacyRetention": {
+    "description": "Privacy notice: retention.",
+    "placeholders": {
+      "agency": {
+        "type": "String"
+      }
+    }
+  },
+  "privacyDeletion": "Du löschst dein Konto im Profil unter „Konto löschen“ oder bittest {agency} darum. Das geht, sobald alle deine Stunden freigegeben sind.",
+  "@privacyDeletion": {
+    "description": "Privacy notice: deleting the account.",
+    "placeholders": {
+      "agency": {
+        "type": "String"
+      }
+    }
+  },
+  "privacyRightsTitle": "Deine Rechte",
+  "@privacyRightsTitle": {
+    "description": "Section title in the privacy notice."
+  },
+  "privacyRights": "Du kannst Auskunft über deine Daten verlangen, sie berichtigen, löschen, einschränken oder dir übertragen lassen und ihrer Verarbeitung widersprechen. Wende dich dafür an {agency}. Du kannst dich auch bei der Datenschutzbehörde beschweren.",
+  "@privacyRights": {
+    "description": "Privacy notice: rights.",
+    "placeholders": {
+      "agency": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -17,8 +17,8 @@ import '../../../core/widgets/initials_avatar.dart';
 import '../../auth/data/session.dart';
 import '../data/notification_settings_provider.dart';
 
-/// Who is signed in, the notification preferences, logging out and deleting
-/// the account.
+/// Who is signed in, the notification preferences, logging out, the privacy
+/// notice and deleting the account.
 class ProfileView extends ConsumerWidget {
   const ProfileView({super.key});
 
@@ -91,6 +91,11 @@ class ProfileView extends ConsumerWidget {
           onPressed: () => ref.read(sessionProvider.notifier).logout(),
         ),
         const SizedBox(height: AppSpacing.sm),
+        AppButton(
+          label: l10n.privacyTitle,
+          variant: AppButtonVariant.text,
+          onPressed: () => context.push(AppRoutes.privacy),
+        ),
         AppButton(
           label: l10n.deleteAccountAction,
           variant: AppButtonVariant.text,

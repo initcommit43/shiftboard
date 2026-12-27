@@ -17,4 +17,5 @@ The platform stores personal data of workers and falls under the GDPR. At the sa
 
 - Shift history and slot counts stay consistent after an account is deleted.
 - Every new personal field has to be added to the anonymization step; a test checks that nothing personal is left behind.
+- The privacy notice in the app lists what is stored, why and who sees it, so a new personal field or recipient has to be added there too. The agency's address and contact are placeholders until they are configured, and the text needs a legal check before real use.
 - Personal data must not be copied into places the anonymization does not reach, such as logs or event payloads.

@@ -365,9 +365,12 @@ class _SignupFormState extends ConsumerState<_SignupForm> {
           ),
         ),
         const SizedBox(height: AppSpacing.xl),
-        Text(
-          l10n.signupPrivacyNote(info.agencyName),
-          style: AppTypography.caption1.copyWith(color: colors.inkTertiary),
+        PromptLink(
+          prompt: l10n.signupPrivacyNote(info.agencyName),
+          action: l10n.privacyTitle,
+          onPressed: _submitting
+              ? null
+              : () => context.push(AppRoutes.signupPrivacy(widget.signupCode)),
         ),
       ],
     );

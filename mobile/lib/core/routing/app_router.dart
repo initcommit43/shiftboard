@@ -10,6 +10,7 @@ import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/start_screen.dart';
 import '../../features/messages/presentation/chat_screen.dart';
 import '../../features/messages/presentation/chat_view.dart';
+import '../../features/privacy/presentation/privacy_screen.dart';
 import '../../features/profile/presentation/delete_account_screen.dart';
 import '../../features/shifts/presentation/home_screen.dart';
 import '../../features/shifts/presentation/shift_detail_screen.dart';
@@ -31,6 +32,9 @@ abstract final class AppRoutes {
   /// Deleting the account, open to workers of any status.
   static const deleteAccount = '/delete-account';
 
+  /// The privacy notice of the signed-in worker's agency.
+  static const privacy = '/$_privacySegment';
+
   /// The chat on its own screen, on top of the tabs; pass a [ChatShift] as
   /// `extra` to write about that shift.
   static const chat = '$shifts/messages';
@@ -44,6 +48,11 @@ abstract final class AppRoutes {
   static String signup(String signupCode) =>
       '$join/${Uri.encodeComponent(signupCode)}';
 
+  /// The privacy notice of the agency behind an invitation.
+  static String signupPrivacy(String signupCode) =>
+      '${signup(signupCode)}/$_privacySegment';
+
+  static const _privacySegment = 'privacy';
   static const _signupCode = 'signupCode';
   static const _shiftId = 'shiftId';
 }
@@ -81,6 +90,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => SignupScreen(
           signupCode: state.pathParameters[AppRoutes._signupCode]!,
         ),
+        routes: [
+          GoRoute(
+            path: AppRoutes._privacySegment,
+            builder: (context, state) => PrivacyScreen.signup(
+              signupCode: state.pathParameters[AppRoutes._signupCode]!,
+            ),
+          ),
+        ],
       ),
       GoRoute(
         path: AppRoutes.waiting,
@@ -93,6 +110,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.deleteAccount,
         builder: (context, state) => const DeleteAccountScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.privacy,
+        builder: (context, state) => const PrivacyScreen(),
       ),
       GoRoute(
         path: AppRoutes.shifts,
@@ -130,7 +151,9 @@ String _guard(AsyncValue<Session> session, String location) {
   final isSignup = location.startsWith(AppRoutes.join);
 
   return switch (session) {
-    AsyncData(value: SignedIn()) when location == AppRoutes.deleteAccount =>
+    AsyncData(value: SignedIn())
+        when location == AppRoutes.deleteAccount ||
+            location == AppRoutes.privacy =>
       location,
     AsyncData(value: SignedIn(:final user)) => switch (user.worker?.status) {
       WorkerStatus.ACTIVE =>

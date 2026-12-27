@@ -9,20 +9,16 @@ double screenMargin(BuildContext context) =>
     ? AppSpacing.marginScreenWide
     : AppSpacing.marginScreen;
 
-/// A scrolling screen for a form. Its [action], the one call to action, and
-/// the [footer] below it stay at the bottom of the screen, above the keyboard.
+/// A scrolling screen for a form or a longer text. Its [action], the one call
+/// to action, and the [footer] below it stay at the bottom of the screen,
+/// above the keyboard.
 ///
 /// A screen that was pushed gets the inline bar with the back chevron.
 class FormPage extends StatelessWidget {
-  const FormPage({
-    super.key,
-    required this.children,
-    required this.action,
-    this.footer,
-  });
+  const FormPage({super.key, required this.children, this.action, this.footer});
 
   final List<Widget> children;
-  final Widget action;
+  final Widget? action;
   final Widget? footer;
 
   @override
@@ -72,7 +68,7 @@ class FormPage extends StatelessWidget {
               padding: EdgeInsets.fromLTRB(margin, 0, margin, AppSpacing.sm),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
-                children: [action, ?footer],
+                children: [?action, ?footer],
               ),
             ),
           ],
