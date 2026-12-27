@@ -2,6 +2,27 @@
 
 Notable changes per slice. One version tag per completed slice during the MVP.
 
+## v0.11.0 (2026-12-27): slice 9, account deletion and privacy
+
+### Added
+
+- Workers delete their account in the app after confirming with their password, whatever their status. Login, personal data and conversation are gone at once, spots on upcoming shifts become free, and past shifts stay without the name (ADR 0036). While hours are not approved yet, the deletion is refused.
+- Dispatchers delete an active or inactive worker on request, with the same result. If open hours are in the way, the dialog says so and leads to them.
+- The app has a privacy notice in German and English, on the signup form and in the profile: what is stored and why, who sees it, and how to delete the account. The agency's address and contact are placeholders, and the text needs a legal check before real use.
+- Dispatchers see the worker pool on the new "Mitarbeiter:innen" page and deactivate or reactivate workers. Deactivating ends their spots, requests and waitlist places on shifts that have not started; reactivating does not bring them back (ADR 0035).
+- Dispatchers add and change clients and their locations. "Kunden" is now in the navigation with the client portal switched off too.
+- The whole API is rate limited: login, signup, setup links and sessions per client address, everything else per user. A limited request gets a 429 with `Retry-After` (ADR 0034).
+
+### Changed
+
+- After too many failed logins, one attempt is free again every 3 minutes instead of all five after 15 minutes.
+
+### Fixed
+
+- A deactivated client user, or one whose agency switched the portal off, kept access for up to 15 minutes. It now ends with the next request.
+- Clients saw nobody on a completed shift. The portal now names the workers who worked on it.
+- Message texts were stored a second time in the event log, out of reach of the deletion. They are no longer written there, and a migration removes the existing ones.
+
 ## v0.10.0 (2026-12-17): slice 8.2, client portal staff requests
 
 ### Added
