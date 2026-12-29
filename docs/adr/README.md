@@ -40,3 +40,4 @@ One short record per real decision. Format: `NNNN-title.md` with the sections Co
 | [0034](0034-rate-limiting.md) | Every API request is rate limited, in memory per instance |
 | [0035](0035-deactivating-workers.md) | A worker who leaves the pool loses their upcoming shifts |
 | [0036](0036-deleting-worker-accounts.md) | Deleting an account clears every module in one transaction and keeps past shifts under a placeholder name |
+| [0037](0037-hosting-and-environments.md) | The dashboard runs on Vercel, the backend and database on Railway, without staging |
